@@ -17,6 +17,7 @@ const PMAP=(()=>{const g=[];for(let r=0;r<PH4;r++)g.push(Array(PW).fill('g'));
   rect(40,10,40,21,'=');rect(41,10,46,21,'p');rect(42,13,45,17,'~');
   for(let c=0;c<PW;c++){g[0][c]='=';g[PH4-1][c]='=';}for(let r=0;r<PH4;r++){g[r][0]='=';g[r][PW-1]='=';}
   return g})();
+const PZONE=24; // halbe Kantenlänge der Handy-Ecken-Zone in Pixeln (3×3 Felder)
 const PSOLID=new Set(['#','=','T','P','C','F','~','p']);
 const PSPOTS=[{c:2,r:1,name:'SPORTPLATZ-ECKE'},{c:3,r:24,name:'LAUBENGANG-ECKE'},{c:34,r:20,name:'ECKE ZUR MENSA'}];
 window.__zsMap=null;const PGUARDS=[[[5,3],[25,3],[25,6],[5,6]],[[28,2],[28,7],[15,7],[15,2]],[[5,14],[24,14],[24,18],[5,18]],[[20,21],[20,14],[28,16],[28,21]],[[4,23],[15,23]],[[12,24],[26,24]]];
@@ -59,7 +60,10 @@ class Pause extends Phaser.Scene{
   create(){
     const S=this;S.gsec=6300;S.hp=3;S.parts=0;S.caughtN=0;S.susp=0;S.dialog=null;S.paused=false;S.dbox=null;S.typeEv=null;S.running=false;S.boost=0;S.hasDurst=false;S.drinkT=0;S.distract=0;S.inv=0;S.prevA=false;S.phoneT=0;S.suspN=0;window.__zsPaused=false;
     S.add.image(0,0,'pausemap').setOrigin(0);
-    S.spots=PSPOTS.map(sp=>{const x=sp.c*PT+8,y=sp.r*PT+8;const m=S.add.image(x,y,'phoneI').setDepth(4).setAlpha(.8);S.tweens.add({targets:m,alpha:.25,duration:600,yoyo:true,repeat:-1});return{...sp,x,y,prog:0,done:false,m}});
+    // Handy-Ecken: leuchtende Bodenzone (3×3 Felder), hüpfendes Handy, Schild „HANDY-ECKE“
+    S.zoneG=S.add.graphics().setDepth(3);S.arrowG=S.add.graphics().setScrollFactor(0).setDepth(48);
+    S.spots=PSPOTS.map(sp=>{const x=sp.c*PT+8,y=sp.r*PT+8;const m=S.add.image(x,y-2,'phoneI').setScale(2).setDepth(7);S.tweens.add({targets:m,y:y-7,duration:450,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+      const up=y>3*PT;const lbl=S.add.text(x,up?y-PZONE-2:y+PZONE+2,'HANDY-ECKE',{fontFamily:F,fontSize:'5px',color:'#fff',backgroundColor:'#1f4fa0',padding:{x:2,y:2}}).setOrigin(.5,up?1:0).setDepth(7);return{...sp,x,y,prog:0,done:false,m,lbl}});
     S.items=[{k:'boerek',x:38*PT+8,y:22*PT+8},{k:'durst',x:9*PT+8,y:21*PT+8},{k:'durst',x:36*PT+8,y:19*PT+8}].map(o=>{o.spr=S.add.image(o.x,o.y,o.k).setDepth(4);S.tweens.add({targets:o.spr,y:o.y-2,duration:500,yoyo:true,repeat:-1});return o});
     S.cones=S.add.graphics().setDepth(6);
     S.guards=PGUARDS.map((path,i)=>{const[c,r]=path[0];const g={path,wi:1,x:c*PT+8,y:r*PT+8,ang:0,wait:0,spr:S.add.image(c*PT+8,r*PT+8,'guard').setDepth(8),q:S.add.text(0,0,'',{fontFamily:F,fontSize:'6px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:1}}).setOrigin(.5,1).setDepth(20).setVisible(false)};return g});
@@ -68,7 +72,7 @@ class Pause extends Phaser.Scene{
     S.cameras.main.setBounds(0,0,PW*PT,PH4*PT);S.cameras.main.startFollow(S.p.spr,true,.15,.15);
     const T=(x,y,s,sz=7,col='#fff')=>S.add.text(x,y,s,{fontFamily:F,fontSize:sz+'px',color:col}).setScrollFactor(0).setDepth(50);
     S.hud=S.add.graphics().setScrollFactor(0).setDepth(49);S.hearts=[0,1,2].map(i=>S.add.image(8+i*10,6,'heart').setOrigin(0).setScrollFactor(0).setDepth(50));
-    S.tInfo=T(GW/2,4,'',7,'#ffd23f').setOrigin(.5,0);S.tTime=T(GW-8,4,'').setOrigin(1,0);S.tMsg=T(GW/2,GH/2-30,'',8,'#ffd23f').setOrigin(.5).setStroke('#1d1a17',4).setDepth(60);
+    S.tInfo=T(80,4,'',7,'#ffd23f');S.tTime=T(GW-8,4,'').setOrigin(1,0);S.tMsg=T(GW/2,GH/2-30,'',8,'#ffd23f').setOrigin(.5).setStroke('#1d1a17',4).setDepth(60);
     S.tMute=T(44,4,'♪',8);S.tPause=T(60,4,'II',8);S.tSusp=T(8,20,'VERDACHT',5,'#ff9f80');
     S.pad=S.add.graphics().setScrollFactor(0).setDepth(55);S.padC={x:46,y:166,r:32};S.btnA={x:300,y:184,r:16};S.btnB={x:346,y:168,r:20};
     S.lblA=T(300,184,'A',8).setOrigin(.5);S.lblB=T(346,168,'B',8).setOrigin(.5);S.touch=S.sys.game.device.input.touch;
@@ -116,24 +120,26 @@ class Pause extends Phaser.Scene{
     const h=S.hud;h.clear();h.fillStyle(0x1d1a17,.9).fillRect(0,0,GW,16);S.hearts.forEach((hh,i)=>hh.setTexture(i<S.hp?'heart':'heart0'));
     S.tInfo.setText(`SPICKZETTEL ${S.parts}/3`);S.tTime.setText(fmt(S.gsec)+' / GONG 09:50').setColor(S.gsec>6900?'#ff6b5e':'#fff');
     h.fillStyle(0x1d1a17,.85).fillRect(4,18,82,10).fillStyle(0x444444).fillRect(46,20,38,6).fillStyle(S.susp>70?0xe33333:0xff9f80).fillRect(46,20,.38*S.susp,6);
-    if(S.dialog||S.paused||!S.running){S.drawCones();return}
+    S.drawZones(time);
+    if(S.dialog||S.paused||!S.running){S.drawCones();S.arrowG.clear();return}
     S.gsec+=dt*6;if(S.gsec>=7200){S.finish(false);return}
     S.inv=Math.max(0,S.inv-dt);S.boost=Math.max(0,S.boost-dt);
     // Durstloescher austrinken
     if(S.hasDurst&&aDown){S.drinkT+=dt;vx*=.3;vy*=.3;if(S.drinkT>=1.6){S.hasDurst=false;S.drinkT=0;S.bang()}}else if(!aDown)S.drinkT=0;
     if(aDown&&!S.prevA&&!S.hasDurst)S.msg('KEIN DURSTLÖSCHER',700);S.prevA=aDown;
     // Handy
-    const spot=S.spots.find(sp=>!sp.done&&Math.hypot(sp.x-S.p.x,sp.y-S.p.y)<16);
+    const spot=S.spots.find(sp=>!sp.done&&Math.abs(sp.x-S.p.x)<=PZONE&&Math.abs(sp.y-S.p.y)<=PZONE);
     S.phoneOut=bDown;if(bDown){vx=0;vy=0}
     const sp=(S.boost>0?100:62);S.move(S.p,vx*sp*dt,vy*sp*dt);
     S.p.spr.setPosition(Math.round(S.p.x),Math.round(S.p.y)).setFlipX(vx<0).setVisible(!(S.inv>0&&Math.floor(time/80)%2));
     S.p.spr.setAlpha(S.tileAt(S.p.x,S.p.y)==='b'?.5:1);
     S.phoneSpr.setVisible(bDown).setPosition(S.p.x+7,S.p.y-9);
-    S.ui.clear();S.tPhone.setText('');
+    S.ui.clear();S.tPhone.setText('').setColor('#1d1a17');
+    if(spot&&!bDown){S.ui.fillStyle(0x1f4fa0).fillRect(GW/2-100,137,200,15).lineStyle(2,0xffffff).strokeRect(GW/2-100,137,200,15);S.tPhone.setColor('#fff').setY(145).setText((S.touch?'B':'X')+' HALTEN: SPICKZETTEL LADEN')}
     if(bDown&&spot){spot.prog+=dt/3;const w=120;S.ui.fillStyle(0xf4f4f4).fillRect(GW/2-w/2-4,136,w+8,28).lineStyle(2,0x1d1a17).strokeRect(GW/2-w/2-4,136,w+8,28).fillStyle(0xdddddd).fillRect(GW/2-w/2,154,w,5).fillStyle(0x2f6fd6).fillRect(GW/2-w/2,154,w*Math.min(1,spot.prog),5);
       S.tPhone.setText(['KI: Mach mir einen Spickzettel …','KI: Schreibe Formeln …','KI: Fast fertig …'][Math.min(2,Math.floor(spot.prog*3))]).setY(144);
       if(Math.floor(time/200)%2)snd(1500,.02,'square',.015);
-      if(spot.prog>=1){spot.done=true;S.parts++;spot.m.destroy();S.msg(`SPICKZETTEL-TEIL ${S.parts}/3!`,1300);[784,988,1175].forEach((f,i)=>snd(f,.08,'square',.05,0,i*.07));if(S.parts>=3){S.finish(true);return}}}
+      if(spot.prog>=1){spot.done=true;S.parts++;spot.m.destroy();spot.lbl.setText('ERLEDIGT').setBackgroundColor('#3fa66b');S.msg(`SPICKZETTEL-TEIL ${S.parts}/3!`,1300);[784,988,1175].forEach((f,i)=>snd(f,.08,'square',.05,0,i*.07));if(S.parts>=3){S.finish(true);return}}}
     else if(bDown&&!spot&&!S.noSpotMsg){S.noSpotMsg=true;S.msg('HIER IST ES ZU RISKANT!',900);S.time.delayedCall(1200,()=>S.noSpotMsg=false)}
     // Items
     for(const it of S.items){if(it.got)continue;if(Math.hypot(it.x-S.p.x,it.y-S.p.y)<10){it.got=true;it.spr.destroy();
@@ -149,6 +155,22 @@ class Pause extends Phaser.Scene{
     if(seen&&!S.phoneOut)S.susp=Math.min(100,S.susp+dt*40);else S.susp=Math.max(0,S.susp-dt*12);
     if(S.susp>=100){S.susp=0;S.suspN++;S.gsec+=30;S.msg('„WAS SCHLEICHST DU HIER RUM?“ +30 S',1600);S.p.x=15*PT+8;S.p.y=16*PT+8;S.inv=1.5}
     S.drawCones();
+  }
+  drawZones(time){
+    const S=this,g=S.zoneG,Z=PZONE,pulse=.5+.5*Math.sin(time/220);g.clear();
+    for(const sp of S.spots){
+      if(sp.done){g.fillStyle(0x3fa66b,.22).fillRect(sp.x-Z,sp.y-Z,2*Z,2*Z).lineStyle(1,0x3fa66b,.9).strokeRect(sp.x-Z+.5,sp.y-Z+.5,2*Z-1,2*Z-1);continue}
+      g.fillStyle(0x3fd0ff,.16+.16*pulse).fillRect(sp.x-Z,sp.y-Z,2*Z,2*Z);
+      g.lineStyle(2,0x3fd0ff,.55+.45*pulse).strokeRect(sp.x-Z+1,sp.y-Z+1,2*Z-2,2*Z-2);
+      // weiße Eckwinkel
+      g.fillStyle(0xffffff,.95);for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const cx=sp.x+sx*Z-(sx>0?6:0),cy=sp.y+sy*Z-(sy>0?2:0);g.fillRect(cx,cy,6,2);g.fillRect(sp.x+sx*Z-(sx>0?2:0),sp.y+sy*Z-(sy>0?6:0),2,6)}
+      if(sp.prog>0){g.lineStyle(3,0xffffff,1).beginPath().arc(sp.x,sp.y,12,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,sp.prog)).strokePath()}}
+    // Pfeile am Bildschirmrand zu Handy-Ecken außerhalb des Bildes
+    const a=S.arrowG;a.clear();if(!S.running||S.dialog)return;const cam=S.cameras.main,top=20,m=10;
+    for(const sp of S.spots){if(sp.done)continue;const sx=sp.x-cam.scrollX,sy=sp.y-cam.scrollY;if(sx>0&&sx<GW&&sy>top&&sy<GH)continue;
+      const cx=GW/2,cy=(GH+top)/2,dx=sx-cx,dy=sy-cy,k=Math.min((GW/2-m)/Math.abs(dx||1e-6),((GH-top)/2-m)/Math.abs(dy||1e-6)),px=cx+dx*k,py=cy+dy*k,ang=Math.atan2(dy,dx);
+      const tri=(r,col,al)=>{a.fillStyle(col,al).fillTriangle(px+Math.cos(ang)*r,py+Math.sin(ang)*r,px+Math.cos(ang+2.4)*r,py+Math.sin(ang+2.4)*r,px+Math.cos(ang-2.4)*r,py+Math.sin(ang-2.4)*r)};
+      tri(10,0x1d1a17,.9);tri(7,0x3fd0ff,.7+.3*pulse)}
   }
   drawCones(){
     const S=this,g=S.cones;g.clear();
