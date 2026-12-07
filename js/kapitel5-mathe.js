@@ -101,8 +101,8 @@ class Mathe extends Phaser.Scene{
     const n=S.jokers,B=S.touch?'B':'X',A=S.touch?'A':'die Leertaste';
     S.startDialog([['','KAPITEL 5: DIE MATHEARBEIT'],['','09:55 Uhr. Die Mathe-Aufsicht teilt die Blätter aus.'],['MATHE-AUFSICHT','Handys aus, Taschen zu. Ihr habt 45 Minuten. Und ich sehe ALLES.'],
       ['DU',n>0?`${n} Spickzettel-Teile in der Tasche. Aber nur raus damit, wenn sie nicht hinguckt …`:'Kein Spickzettel. Na super. Dann eben selbst rechnen …'],
-      ['',`Die Lösungen fallen von der Tafel. Schieß mit ${B} ein Häkchen auf die richtige Antwort. Falsche Kreuze kosten Punkte.`],
-      ['',`Mit ${A} holst du einen Spickzettel raus: Die richtige Lösung leuchtet golden. Aber nur außerhalb des gelben Blickfelds! Ein „!“ zeigt, wenn sich die Aufsicht umdreht.`],
+      ['',`Die Lösungen fallen von der Tafel. Schieß mit ${B} ein Häkchen auf die richtige Antwort.`],['','Falsche Kreuze kosten Punkte.'],
+      ['',`Mit ${A} holst du einen Spickzettel raus: Die richtige Lösung leuchtet golden.`],['','Aber nur außerhalb des gelben Blickfelds! Ein „!“ zeigt, wenn sich die Aufsicht umdreht.'],
       ['',`${MATHE_N} Aufgaben. Ab ${MATHE_NOTEN[3]} richtigen ist die Arbeit bestanden.`]],()=>{S.running=true;play('mathe');S.nextTask()});
   }
   msg(s,ms=1100){const t=this.tMsg;t.setText(s).setAlpha(1);this.tweens.killTweensOf(t);this.tweens.add({targets:t,alpha:0,delay:ms,duration:300})}

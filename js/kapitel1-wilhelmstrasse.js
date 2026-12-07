@@ -113,7 +113,7 @@ function makeTextures(sc){
     c.fillStyle='#7e868f';c.fillRect(256,108,144,6);c.fillRect(256,108,8,68);c.fillRect(366,108,10,68);
     c.fillStyle='#1d2430';c.fillRect(264,114,102,62);
     c.fillStyle='#f4f4f4';c.fillRect(376,114,24,62);c.fillStyle='#bfdcef';c.fillRect(379,117,18,30);c.fillRect(379,150,18,24);c.fillStyle='#fffbe0';c.fillRect(368,124,4,4);
-    c.fillStyle='#ffd23f';c.fillRect(268,130,10,6);mt(c,'SEKRETARIAT',300,107,'#1d1a17');
+    c.fillStyle='#ffd23f';c.fillRect(268,130,10,6);
     c.fillStyle='#5aa04a';c.fillRect(0,172,252,4);
   });
 }
@@ -256,7 +256,7 @@ class Level extends Phaser.Scene{
     S.snow=[];const sg=S.add.graphics().setScrollFactor(0).setDepth(30);S.snowG=sg;const r=rng(11);for(let i=0;i<70;i++)S.snow.push({x:r()*GW,y:r()*GH,v:12+r()*20,d:r()*6.28,s:r()<.2?2:1});
     S.puffs=S.add.group();
     S.makeHud();S.makeInput();
-    S.startDialog([['', 'Montag, 7:50 Uhr. Minus 4 Grad.'],['', 'Wecker überhört. Schon wieder. Um 8:00 Uhr klingelt es.'],['DU','Okay: durch die Unterführung, über die Wilhelmstraße, an der Sparkasse vorbei, und dahinter ist schon die Schule. Zehn Minuten. Das schaff ich!']],()=>play('street'));
+    S.startDialog([['', 'Montag, 7:50 Uhr. Minus 4 Grad.'],['', 'Wecker überhört. Schon wieder. Um 8:00 Uhr klingelt es.'],['DU','Okay: durch die Unterführung, über die Wilhelmstraße, an der Sparkasse vorbei, und dahinter ist schon die Schule.'],['DU','Zehn Minuten. Das schaff ich!']],()=>play('street'));
     S.events.once('shutdown',()=>{clearInterval(songTimer)});
   }
   // ---------- HUD ----------
@@ -438,7 +438,7 @@ class Level extends Phaser.Scene{
     for(const pl of S.planes.getChildren()){if(S.time.now-pl.t0>1100)pl.destroy();else pl.y+=Math.sin((S.time.now-pl.t0)/80)*.3}
     // Boss
     if(!S.kasseDone&&onG&&p.x>5158&&p.x<5184){if(S.riding)S.enterKasse();else if(!S.kasseHint){S.kasseHint=true;S.msg('DIE TÜR KLEMMT … MIT SCHWUNG VIELLEICHT?',1800)}}
-    if(!S.spkTalk&&p.x>4930){S.spkTalk=true;S.startDialog([['DU','Die Sparkasse! Dahinter ist schon die Schule.'],['DU','Oh, ich habe noch 30 Sekunden. Das müsste reichen, um beim Lidl noch eine Geflügelrolle und einen Energy Drink zu holen!'],['','Schnapp dir Geflügelrolle und Energy Drink beim Lidl, dann düs zur Schule!']])}
+    if(!S.spkTalk&&p.x>4930){S.spkTalk=true;S.startDialog([['DU','Die Sparkasse! Dahinter ist schon die Schule.'],['DU','Oh, ich habe noch 30 Sekunden.'],['DU','Das müsste reichen, um beim Lidl noch eine Geflügelrolle und einen Energy Drink zu holen!'],['','Schnapp dir Geflügelrolle und Energy Drink beim Lidl, dann düs zur Schule!']])}
     if(!S.arena&&p.x>ARENA+30)S.startBoss();
     if(S.bossOn){
       S.door-=dt;S.atk-=dt;if(S.atk<=0){S.atk=S.phase===1?2.3:1.6;S.bossAttack()}

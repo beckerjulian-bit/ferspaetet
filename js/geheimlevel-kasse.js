@@ -32,7 +32,7 @@ class Kasse extends Phaser.Scene{
     S.pauseT=T(GW/2,GH/2,'PAUSE',8).setOrigin(.5).setVisible(false);
     S.makeInput();
     play('kasse');
-    S.startDialog([['','GEHEIMLEVEL: DARF ICH MAL VORBEI?'],['DU','Oh nein, nur eine Kasse offen! Und so eine lange Schlange …'],['','Überzeuge die Leute mit höflichen BITTE-Sprechblasen (A oder B), dich vorzulassen. Weiche dem genervten „TZ!“ aus. Du hast 45 Sekunden!']],()=>{S.started=true});
+    S.startDialog([['','GEHEIMLEVEL: DARF ICH MAL VORBEI?'],['DU','Oh nein, nur eine Kasse offen! Und so eine lange Schlange …'],['','Überzeuge die Leute mit höflichen BITTE-Sprechblasen (A oder B), dich vorzulassen.'],['','Weiche dem genervten „TZ!“ aus. Du hast 45 Sekunden!']],()=>{S.started=true});
   }
   update(time,dms){
     const S=this,dt=Math.min(dms,40)/1000,inp=S.readInput();

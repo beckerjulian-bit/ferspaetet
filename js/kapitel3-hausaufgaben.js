@@ -37,7 +37,7 @@ class BeckerTop extends Phaser.Scene{
       if(p.y<16&&p.x>38&&p.x<54){music=!music;S.tMute.setAlpha(music?1:.35);return}if(p.y<16&&p.x>56&&p.x<72){S.paused=true;window.__zsPaused=true;S.msg('PAUSE – TIPPEN',99999);return}});
     S.input.keyboard.on('keydown',e=>{if(S.dialog&&['Space','Enter','KeyX','ArrowUp'].includes(e.code))S.advance();else if(e.code==='KeyP'){S.paused=!S.paused;window.__zsPaused=S.paused}});
     S.events.once('shutdown',()=>clearInterval(songTimer));
-    S.startDialog([['','PERSPEKTIVWECHSEL: Der Klassenraum von oben!'],['HERR BECKER','So, Hausaufgabenkontrolle. Ich komm jetzt zu dir …'],['','STUFE 3 VON 3: Sammle 6 grüne Konjunktiv-II-Formen ein, bevor Herr Becker dich erwischt! Indikativ-Formen machen ihn schneller.'],['','Steuerung: Steuerkreuz unten links oder Pfeiltasten. Ein Energy Drink macht dich kurz schneller.']],()=>S.go());
+    S.startDialog([['','PERSPEKTIVWECHSEL: Der Klassenraum von oben!'],['HERR BECKER','So, Hausaufgabenkontrolle. Ich komm jetzt zu dir …'],['','STUFE 3 VON 3: Sammle 6 grüne Konjunktiv-II-Formen ein, bevor Herr Becker dich erwischt!'],['','Indikativ-Formen machen ihn schneller.'],['','Steuerung: Steuerkreuz unten links oder Pfeiltasten. Ein Energy Drink macht dich kurz schneller.']],()=>S.go());
   }
   go(){const S=this;S.running=true;for(let i=0;i<4;i++)S.spawnWord(true);for(let i=0;i<2;i++)S.spawnWord(false);play('becker')}
   open(c,r){const row=MAZE[r];return !!row&&row[c]==='.'}
