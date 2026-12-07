@@ -2,10 +2,10 @@
 // Szenen `Boot`, `Title`, `End` (Ergebnis nach jedem Kapitel) und `HS` (Highscore).
 
 // ---------- Szenen ----------
-class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTextures(this);makeTextures2(this);makeTextures3(this);makeTexturesKasse(this);makeTextures4(this);makeTextures5(this);makeTextures6(this);
-  // Test-Abkürzung: index.html?kapitel=1…4 (oder =kasse, =hausaufgaben) springt direkt in die Szene
-  const k=new URLSearchParams(location.search).get('kapitel'),ziel={1:'level',2:'sek',3:'becker',4:'pause',kasse:'kasse',hausaufgaben:'beckertop'}[k];
-  if(ziel){this.registry.set('score',0);this.registry.set('parts',{});this.scene.start(ziel)}else this.scene.start('title')}}
+class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTextures(this);makeTextures2(this);makeTextures3(this);makeTexturesKasse(this);makeTextures4(this);makeTextures5(this);makeTextures6(this);makeTextures7(this);
+  // Test-Abkürzung: index.html?kapitel=1…5 (oder =kasse, =hausaufgaben) springt direkt in die Szene
+  const k=new URLSearchParams(location.search).get('kapitel'),ziel={1:'level',2:'sek',3:'becker',4:'pause',5:'mathe',kasse:'kasse',hausaufgaben:'beckertop'}[k];
+  if(ziel){this.registry.set('score',0);this.registry.set('parts',{});if(ziel==='mathe')this.registry.set('k4',{parts:PSPOTS.length});this.scene.start(ziel)}else this.scene.start('title')}}
 
 class Title extends Phaser.Scene{
   constructor(){super('title')}
@@ -46,10 +46,12 @@ class End extends Phaser.Scene{
     else if(ch===2){rows=[['Raum gefunden',fmt(d.arrival)+(late>0?` (+${mins} min)`:'')],['Höflichkeit',d.polite+' %'],['Höfliche Antworten',d.good+' von '+d.answered],['Versuche',String(d.tries)],['Nächster Raum','B121, Herr Becker']];
       next=['WEITER: KAPITEL 3','becker','sek']}
     else if(ch===4){rows=[['Gong um',fmt(d.arrival)],['Spickzettel-Teile',d.parts+' von '+PSPOTS.length],['Handy weg',d.caught+'x'],['Verdacht erregt',d.susp+'x']];next=null}
+    else if(ch===5){rows=[['Abgabe um',fmt(d.arrival)],['Richtig gelöst',d.right+' von '+MATHE_N],['Note',d.note+' ('+['','sehr gut','gut','befriedigend','ausreichend'][d.note]+')'],['Falsche Kreuze',String(d.wrong)],['Spickzettel benutzt',String(d.used)],['Spickzettel abgenommen',String(d.caught)]];next=null}
     else if(ch===3){rows=[['Geschafft um',fmt(d.arrival)],['Treffer (Stufe 2)',d.hits+' von '+d.thrown+' Zetteln'],['Indikativ-Fehler',String(d.wrong||0)],['Nerven verloren',String(d.lost)],['Versuche',String(d.tries)]];next=null}
     const tot=this.registry.get('score')||0;rows.push(['PUNKTE KAPITEL',String(d.pts||0)],['PUNKTE GESAMT',String(tot)]);
     if(ch===3){rows.push(['ZEITBONUS',String(Math.max(0,Math.round((2400-d.arrival)*2)))]);next=['WEITER: KAPITEL 4','pause']}
-    if(ch===4){next=['WEITER ZUR HIGHSCORE','hs'];T(130,'Kapitel 5: Die Mathearbeit\nkommt bald!',7,'#ffd23f')}
+    if(ch===4)next=['WEITER: KAPITEL 5','mathe'];
+    if(ch===5){next=['WEITER ZUR HIGHSCORE','hs'];T(146,'Kapitel 6: Der Unterrichtsgang kommt bald!',6,'#ffd23f')}
     rows.forEach(([a,b],i)=>{const hl=a.startsWith('PUNKTE')||a==='ZEITBONUS';this.add.text(36,40+i*11,a,{fontFamily:F,fontSize:'7px',color:hl?'#ffd23f':'#c9ced4'});this.add.text(GW-36,40+i*11,b,{fontFamily:F,fontSize:'7px',color:hl?'#ffd23f':'#fff'}).setOrigin(1,0)});
     const btn=(x,label,cb,main)=>{const b=this.add.text(x,172,label,{fontFamily:F,fontSize:'7px',color:main?'#1d1a17':'#fff',backgroundColor:main?'#ffd23f':'#3a3f48',padding:{x:6,y:5}}).setOrigin(.5,0).setInteractive({useHandCursor:true});b.on('pointerdown',cb);return b};
     this.time.delayedCall(700,()=>{

@@ -7,7 +7,7 @@ function boot(){
     physics:{default:'arcade',arcade:{gravity:{y:900},debug:false}},
     scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
     input:{activePointers:4},
-    scene:[Boot,Title,Level,Sek,Kasse,Becker,BeckerTop,Pause,End,HS]});
+    scene:[Boot,Title,Level,Sek,Kasse,Becker,BeckerTop,Pause,Mathe,End,HS]});
 }
 if(!window.Phaser){document.getElementById('load').textContent='Die Spiele-Engine konnte nicht geladen werden. Bitte Internetverbindung prüfen.'}
 else{let started=false;const go=()=>{if(!started){started=true;boot()}};if(document.fonts&&document.fonts.load){document.fonts.load('8px "Press Start 2P"').then(go,go);setTimeout(go,2500)}else go()}
