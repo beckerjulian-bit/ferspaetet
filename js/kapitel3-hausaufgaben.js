@@ -44,9 +44,11 @@ class BeckerTop extends Phaser.Scene{
   center(c,r){return[MX+c*TS+TS/2,MY+r*TS+TS/2]}
   place(o){const[x,y]=this.center(o.c,o.r);o.x=x;o.y=y;o.spr.setPosition(x,y)}
   freeTile(){for(let k=0;k<200;k++){const c=1+Math.floor(Math.random()*20),r=1+Math.floor(Math.random()*10);if(!this.open(c,r))continue;if(Math.abs(c-this.pl.c)+Math.abs(r-this.pl.r)<4)continue;if(this.words.some(w=>w.c===c&&w.r===r))continue;return[c,r]}return[5,6]}
-  spawnWord(ok){const S=this,[c,r]=S.freeTile(),[x,y]=S.center(c,r),w=ok?Phaser.Utils.Array.GetRandom(KONJ_OK):Phaser.Utils.Array.GetRandom(KONJ_BAD);
-    const t=S.add.text(x,y,w,{fontFamily:F,fontSize:'5px',color:'#f4f4f4',backgroundColor:ok?'#2f5a48':'#7a3a2e',padding:{x:1,y:1}}).setOrigin(.5).setDepth(5);t.c=c;t.r=r;t.ok=ok;S.words.push(t);
-    S.tweens.add({targets:t,scale:1.15,duration:500,yoyo:true,repeat:-1})}
+  // Wörter nur in den waagerechten Gängen, mit Abstand: die 8-Pixel-Schrift ist breiter als ein Feld
+  wordTile(){for(let k=0;k<300;k++){const r=2+2*Math.floor(Math.random()*5),c=2+Math.floor(Math.random()*18);if(!this.open(c,r))continue;if(Math.abs(c-this.pl.c)+Math.abs(r-this.pl.r)<4)continue;if(this.words.some(w=>w.r===r&&Math.abs(w.c-c)<5))continue;return[c,r]}return this.freeTile()}
+  spawnWord(ok){const S=this,[c,r]=S.wordTile(),[x,y]=S.center(c,r),w=ok?Phaser.Utils.Array.GetRandom(KONJ_OK):Phaser.Utils.Array.GetRandom(KONJ_BAD);
+    const t=S.add.text(x,y,w,{fontFamily:F,fontSize:'8px',color:'#fff',backgroundColor:ok?'#2f7a52':'#9a3a2e',padding:{x:2,y:2}});t.setPosition(Math.round(x-t.width/2),Math.round(y-t.height/2)).setDepth(5);t.x0=t.x;t.c=c;t.r=r;t.ok=ok;S.words.push(t);
+    S.tweens.add({targets:t,alpha:.65,duration:550,yoyo:true,repeat:-1})}
   tileOf(o){return[Math.round((o.x-MX-TS/2)/TS),Math.round((o.y-MY-TS/2)/TS)]}
   step(o,speed,dt,decide){
     let dist=speed*dt;
@@ -87,7 +89,7 @@ class BeckerTop extends Phaser.Scene{
     S.step(S.bk,(S.fast>0?70:50)+S.hw*2,dt,o=>S.chase(o));S.bk.spr.setFlipX(S.bk.dir[0]<0);
     S.pl.spr.setTint(S.boost>0&&Math.floor(time/80)%2?0xbfff9a:0xffffff);S.bk.spr.setTint(S.fast>0&&Math.floor(time/80)%2?0xff8a80:0xffffff);
     const[pc,pr]=S.tileOf(S.pl);
-    for(const w of S.words.slice()){if(Math.hypot(w.x-S.pl.x,w.y-S.pl.y)<9){S.words.splice(S.words.indexOf(w),1);w.destroy();
+    for(const w of S.words.slice()){const[wx,wy]=S.center(w.c,w.r);if(Math.hypot(wx-S.pl.x,wy-S.pl.y)<9){S.words.splice(S.words.indexOf(w),1);w.destroy();
       if(w.ok){S.hw++;S.msg(w.text.toUpperCase()+' – RICHTIG!',700);snd(784,.08);snd(1046,.1,'square',.05,0,.08);if(S.hw>=6){S.win();return}S.spawnWord(true);if(S.hw===3&&!S.drink){const[c,r]=S.freeTile(),[x,y]=S.center(c,r);S.drink=S.add.image(x,y,'drink').setDepth(5);S.drink.c=c;S.drink.r=r}}
       else{S.wrong++;S.fast=4;S.msg(w.text.toUpperCase()+'? INDIKATIV!',900);snd(160,.2,'sawtooth',.06,-60);S.cameras.main.shake(100,.006);S.spawnWord(false)}}}
     if(S.drink&&Math.hypot(S.drink.x-S.pl.x,S.drink.y-S.pl.y)<9){S.drink.destroy();S.drink=null;S.boost=6;S.msg('ENERGY DRINK! TURBO!',900);snd(400,.3,'sawtooth',.06,600)}

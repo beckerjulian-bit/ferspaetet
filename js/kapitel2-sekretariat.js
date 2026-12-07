@@ -133,20 +133,20 @@ class Sek extends Phaser.Scene{
     };
     if(instant)build();else{S.cameras.main.fadeOut(300);S.cameras.main.once('camerafadeoutcomplete',build)}
   }
-  bubble(){const S=this,g=S.add.graphics().setScrollFactor(0).setDepth(30);g.fillStyle(0xffffff).fillRect(8,40,192,56).lineStyle(2,0x1d1a17).strokeRect(8,40,192,56);g.fillStyle(0xffffff).fillTriangle(199,56,199,72,224,62);S.ui.push(g);const t=S.add.text(15,46,'',{fontFamily:F,fontSize:'7px',color:'#1d1a17',lineSpacing:5,wordWrap:{width:178}}).setScrollFactor(0).setDepth(31);S.ui.push(t);return t}
+  bubble(){const S=this,g=S.add.graphics().setScrollFactor(0).setDepth(30);g.fillStyle(0xffffff).fillRect(6,36,214,64).lineStyle(2,0x1d1a17).strokeRect(6,36,214,64);g.fillStyle(0xffffff).fillTriangle(219,52,219,68,238,60);S.ui.push(g);const t=S.add.text(12,42,'',{fontFamily:F,fontSize:'8px',color:'#1d1a17',lineSpacing:3,wordWrap:{width:202}}).setScrollFactor(0).setDepth(31);S.ui.push(t);return t}
   buttons(opts,cb,startY){
-    const S=this,ts=opts.map((o,i)=>S.add.text(16,0,(i+1)+'  '+o,{fontFamily:F,fontSize:'6px',color:'#fff',wordWrap:{width:GW-40,useAdvancedWrap:true},lineSpacing:3}).setOrigin(0,0).setScrollFactor(0).setDepth(31));
-    const hs=ts.map(t=>Math.max(20,t.height+8)),gap=3,total=hs.reduce((a,b)=>a+b,0)+gap*(hs.length-1);
-    let y=startY!=null?Math.min(startY,GH-6-total):GH-6-total;
+    const S=this,ts=opts.map((o,i)=>S.add.text(16,0,(i+1)+' '+o,{fontFamily:F,fontSize:'8px',color:'#fff',wordWrap:{width:GW-36,useAdvancedWrap:true},lineSpacing:3}).setOrigin(0,0).setScrollFactor(0).setDepth(31));
+    const hs=ts.map(t=>Math.max(20,Math.round(t.height)+8)),gap=3,total=hs.reduce((a,b)=>a+b,0)+gap*(hs.length-1);
+    let y=Math.round(startY!=null?Math.min(startY,GH-6-total):GH-6-total);
     ts.forEach((t,i)=>{const h=hs[i],bg=S.add.rectangle(GW/2,y+h/2,GW-16,h,0x1d1a17,.94).setStrokeStyle(2,0xffffff).setScrollFactor(0).setDepth(30).setInteractive({useHandCursor:true});
-      t.setPosition(16,y+(h-t.height)/2);bg.on('pointerdown',()=>cb(i));bg.on('pointerover',()=>bg.setFillStyle(0x3a3f48,.95));bg.on('pointerout',()=>bg.setFillStyle(0x1d1a17,.94));S.ui.push(bg,t);y+=h+gap});
+      t.setPosition(14,Math.round(y+(h-t.height)/2));bg.on('pointerdown',()=>cb(i));bg.on('pointerover',()=>bg.setFillStyle(0x3a3f48,.95));bg.on('pointerout',()=>bg.setFillStyle(0x1d1a17,.94));S.ui.push(bg,t);y+=h+gap});
   }
   clearUI(){for(const u of this.ui)u.destroy();this.ui=[]}
   // Telefonat: nicht unterbrechen!
   startCall(){
     const S=this;S.clearUI();S.phase='call';S.callT=0;S.callLine=-1;S.hoerer.setVisible(true);S.secS.setTexture('sec_n');
     S.bubbleText=S.bubble();
-    S.ui.push(S.add.text(GW/2,124,'WAS TUST DU?',{fontFamily:F,fontSize:'6px',color:'#ffd23f',backgroundColor:'#1d1a17',padding:{x:4,y:3}}).setOrigin(.5).setScrollFactor(0).setDepth(31));
+    S.ui.push(S.add.text(GW/2,124,'WAS TUST DU?',{fontFamily:F,fontSize:'8px',color:'#ffd23f',backgroundColor:'#1d1a17',padding:{x:4,y:3}}).setOrigin(.5).setScrollFactor(0).setDepth(31));
     S.buttons(['Entschuldigung, ich hätte da mal eine kurze Frage …','Wegen einem Zeh?! Ernsthaft?','*Räuspert sich laut*'],i=>S.interrupt(i),137);
   }
   interrupt(i){
@@ -169,7 +169,7 @@ class Sek extends Phaser.Scene{
     if(st.planner&&!st.shown){st.shown=true;S.phase='planner';const t=S.bubble();t.setText(st.q);
       S.time.delayedCall(1500,()=>{S.clearUI();const pl=S.add.image(GW/2,GH/2+8,'planer').setScrollFactor(0).setDepth(35).setScale(.2);S.ui.push(pl);snd(500,.15,'triangle',.05,200);
         S.tweens.add({targets:pl,scale:1.5,duration:350,ease:'Back.easeOut'});
-        const h=S.add.text(GW/2,16,'DEIN SCHULPLANER … DER STUNDENPLAN IST LEER!',{fontFamily:F,fontSize:'6px',color:'#fff',backgroundColor:'#1d1a17',padding:{x:4,y:3}}).setOrigin(.5,0).setScrollFactor(0).setDepth(36);S.ui.push(h);
+        const h=S.add.text(GW/2,16,'DEIN SCHULPLANER … DER STUNDENPLAN IST LEER!',{fontFamily:F,fontSize:'8px',color:'#fff',backgroundColor:'#1d1a17',padding:{x:4,y:3}}).setOrigin(.5,0).setScrollFactor(0).setDepth(36);S.ui.push(h);
         S.time.delayedCall(3000,()=>{S.clearUI();show()})});
       return}
     show();
@@ -182,7 +182,7 @@ class Sek extends Phaser.Scene{
     else if(v===0){S.patience-=34;repeat=true;react='Wie bitte?! Nicht so vorlaut. Nochmal, und zwar höflich!';S.secS.setTexture('sec_a');S.cameras.main.shake(120,.006);snd(160,.25,'sawtooth',.07,-60)}
     else{S.patience-=15;repeat=true;react='Hallo? Ich hab dich was gefragt!';S.secS.setTexture('sec_a');snd(200,.2,'sawtooth',.06)}
     S.polite=Math.min(100,S.polite);S.patience=Math.max(0,S.patience);
-    S.clearUI();S.ui.push(S.add.text(104,68,react,{fontFamily:F,fontSize:'7px',color:'#1d1a17',backgroundColor:'#fff',padding:{x:6,y:6},wordWrap:{width:176},align:'center'}).setOrigin(.5).setScrollFactor(0).setDepth(31));
+    S.clearUI();S.ui.push(S.add.text(113,68,react,{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#fff',padding:{x:6,y:6},wordWrap:{width:176},align:'center'}).setOrigin(.5).setScrollFactor(0).setDepth(31));
     S.time.delayedCall(1500,()=>{if(S.patience<=0){S.fail();return}if(!repeat)S.si++;S.nextQ()});
   }
   fail(){const S=this;S.clearUI();S.gsec+=120;S.secS.setTexture('sec_a');S.startDialog([['SEKRETARIAT','So. Jetzt setzt du dich erst mal da hin und wartest, bis ich Zeit habe!'],['','Zwei Minuten später …'],['','Neuer Versuch. Diesmal höflich und nicht vorlaut!']],()=>{S.patience=100;S.polite=Math.max(0,S.polite-20);S.steps=SEKSTEPS();S.si=0;S.tries++;S.nextQ()})}
@@ -199,8 +199,8 @@ class Sek extends Phaser.Scene{
     const late=S.gsec>600;S.tTime.setText(fmt(S.gsec)).setColor(late?'#ff6b5e':'#fff');S.tBell.setText(late?'ZU SPÄT!':'KLINGEL 08:00');
     if(['call','ask','react','planner','office'].includes(S.phase)&&S.room){
       g.fillStyle(0x1d1a17,.85).fillRect(4,3,142,30);
-      if(!S.lbl){S.lbl=[S.add.text(8,6,'HÖFLICH',{fontFamily:F,fontSize:'5px',color:'#ffb3c7'}).setScrollFactor(0).setDepth(50),S.add.text(8,19,'GEDULD',{fontFamily:F,fontSize:'5px',color:'#9fe0ff'}).setScrollFactor(0).setDepth(50)]}
-      g.fillStyle(0x444444).fillRect(46,6,96,7).fillRect(46,19,96,7);g.fillStyle(0xff6fa3).fillRect(46,6,.96*S.polite,7);g.fillStyle(S.patience<30?0xe33333:0x5ab8e6).fillRect(46,19,.96*S.patience,7);
+      if(!S.lbl){S.lbl=[S.add.text(8,6,'HÖFLICH',{fontFamily:F,fontSize:'8px',color:'#ffb3c7'}).setScrollFactor(0).setDepth(50),S.add.text(8,19,'GEDULD',{fontFamily:F,fontSize:'8px',color:'#9fe0ff'}).setScrollFactor(0).setDepth(50)]}
+      g.fillStyle(0x444444).fillRect(66,6,78,7).fillRect(66,19,78,7);g.fillStyle(0xff6fa3).fillRect(66,6,.78*S.polite,7);g.fillStyle(S.patience<30?0xe33333:0x5ab8e6).fillRect(66,19,.78*S.patience,7);
       if(S.timerG&&S.phase==='ask'&&S.timerG.active){S.timerG.clear().fillStyle(0xdddddd).fillRect(14,90,180,3).fillStyle(S.qTime<4?0xe33333:0x1d1a17).fillRect(14,90,180*Math.max(0,S.qTime)/12,3)}
     }
   }
