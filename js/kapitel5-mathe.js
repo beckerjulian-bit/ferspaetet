@@ -1,12 +1,12 @@
 // Zu spät! – Kapitel 5: Die Mathearbeit
 // Szene `Mathe` (Aufgaben-Shooter). Antwort-Blasen fallen von der Tafel, mit B ein Häkchen auf die richtige schießen.
 // Spickzettel-Teile aus Kapitel 4 (registry k4.parts) sind Joker (A): zeigen die richtige Lösung, aber nur außerhalb
-// des Blickfelds der Mathe-Aufsicht. 12 Aufgaben, Uhr im Zeitraffer 09:55–10:40, am Ende eine Note (5 = nochmal).
+// des Blickfelds der Mathe-Aufsicht. 12 Aufgaben, Uhr im Zeitraffer 09:50–10:35 (3. Stunde), am Ende eine Note (5 = nochmal).
 
 // ================= KAPITEL 5: DIE MATHEARBEIT =================
 SONGS.mathe={ms:140,mel:[440,0,523,0,494,0,440,0,392,0,440,494,523,0,0,0,587,0,523,0,494,0,440,0,415,0,440,494,440,0,0,0],bas:[110,110,87,87,98,98,82,82]};
 const MATHE_N=12,MATHE_NOTEN=[11,9,7,6]; // ab so vielen richtigen: Note 1, 2, 3, 4 – darunter 5
-const MATHE_START=7500,MATHE_SPAN=2700;   // 09:55 Uhr (Sekunden ab 07:50), 45 Minuten
+const MATHE_START=7200,MATHE_SPAN=2700;   // 09:50 Uhr (Sekunden ab 07:50), 45 Minuten
 // Aufgabenpool Klasse 9 Realschule. a = richtige Lösung, f = falsche Lösungen. Nur Zeichen aus Latin-1 (² ³ · ×), Minus als „-“.
 const MATHE_AUFGABEN=[
   {t:'PROZENTE',q:'Wie viel sind 20 % von 80 €?',a:'16 €',f:['20 €','4 €','60 €']},
@@ -92,14 +92,14 @@ class Mathe extends Phaser.Scene{
     S.hud=S.add.graphics().setDepth(49);S.hud.fillStyle(0x1d1a17,.9).fillRect(0,0,GW,14);
     S.tA=T(6,4,'',6,'#ffd23f');S.tR=T(84,4,'',6);S.iJ=S.add.image(144,2,'spickI').setOrigin(0).setDepth(50);S.tJ=T(154,4,'',6);
     S.btnM=T(GW/2-14,4,'♪',8);S.btnP=T(GW/2+4,4,'II',8);
-    S.tTime=T(GW-6,3,'',7).setOrigin(1,0);S.tEnd=T(GW-66,5,'ABGABE 10:40',5,'#ffd23f').setOrigin(1,0);
+    S.tTime=T(GW-6,3,'',7).setOrigin(1,0);S.tEnd=T(GW-66,5,'ABGABE 10:35',5,'#ffd23f').setOrigin(1,0);
     S.tMsg=T(GW/2,104,'',8,'#ffd23f').setOrigin(.5).setStroke('#1d1a17',4).setDepth(60);
     S.pauseT=T(GW/2,GH/2,'PAUSE\n\nTIPPEN ZUM WEITERSPIELEN',8).setOrigin(.5).setAlign('center').setBackgroundColor('#1d1a17').setPadding(10,10).setVisible(false).setDepth(80);
     S.makeInput();
     S.events.once('shutdown',()=>clearInterval(songTimer));
     play('office');
     const n=S.jokers,B=S.touch?'B':'X',A=S.touch?'A':'die Leertaste';
-    S.startDialog([['','KAPITEL 5: DIE MATHEARBEIT'],['','09:55 Uhr. Die Mathe-Aufsicht teilt die Blätter aus.'],['MATHE-AUFSICHT','Handys aus, Taschen zu. Ihr habt 45 Minuten. Und ich sehe ALLES.'],
+    S.startDialog([['','KAPITEL 5: DIE MATHEARBEIT'],['','09:50 Uhr. Die Mathe-Aufsicht teilt die Blätter aus.'],['MATHE-AUFSICHT','Handys aus, Taschen zu. Ihr habt 45 Minuten. Und ich sehe ALLES.'],
       ['DU',n>0?`${n} Spickzettel-Teile in der Tasche. Aber nur raus damit, wenn sie nicht hinguckt …`:'Kein Spickzettel. Na super. Dann eben selbst rechnen …'],
       ['',`Die Lösungen fallen von der Tafel. Schieß mit ${B} ein Häkchen auf die richtige Antwort.`],['','Falsche Kreuze kosten Punkte.'],
       ['',`Mit ${A} holst du einen Spickzettel raus: Die richtige Lösung leuchtet golden.`],['','Aber nur außerhalb des gelben Blickfelds! Ein „!“ zeigt, wenn sich die Aufsicht umdreht.'],

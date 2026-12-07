@@ -5,7 +5,7 @@
 
 // ================= KAPITEL 6: ENGLISCH =================
 SONGS.englisch={ms:140,mel:[523,0,587,659,0,784,0,659,587,0,523,0,494,523,587,0,523,0,587,659,0,784,0,880,784,0,659,0,587,0,0,0],bas:[131,131,98,98,110,110,98,98]};
-const ENG_START=10500,ENG_SPAN=2700,ENG_N=8;   // 10:45 Uhr, 45 Minuten, 8 Wörter
+const ENG_START=10200,ENG_SPAN=2700,ENG_N=8;   // 10:40 Uhr (4. Stunde), 45 Minuten, 8 Wörter
 const EC=24,ER=11,ECS=12,EX=82,EY=48;          // Raster auf der Tafel: 24×11 Felder à 12 px
 // Wörter aus der Geschichte des Spiels (de = Ansage, en = an die Tafel)
 const ENG_WORDS=[{de:'spät',en:'LATE'},{de:'Taube',en:'PIGEON'},{de:'Ausrede',en:'EXCUSE'},{de:'Hausaufgaben',en:'HOMEWORK'},{de:'Pause',en:'BREAK'},
@@ -75,7 +75,7 @@ class Englisch extends Phaser.Scene{
     S.events.once('shutdown',()=>{clearInterval(songTimer);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}});
     play('office');
     const ctl=S.touch?'Wisch auf der Tafel in die Richtung oder nimm das Steuerkreuz':'Steuern mit den Pfeiltasten';
-    S.startDialog([['','KAPITEL 6: ENGLISCH'],['','10:45 Uhr. Ms Pepper kommt mit einer Tasse Tee herein.'],
+    S.startDialog([['','KAPITEL 6: ENGLISCH'],['','10:40 Uhr. Ms Pepper kommt mit einer Tasse Tee herein.'],
       ['MS PEPPER','Good morning, everyone! Vocabulary at the board today. Who wants to go first?'],['DU','Alle gucken weg. Nur ich nicht schnell genug …'],
       ['','Ms Pepper sagt ein deutsches Wort. Du schreibst das englische Wort mit Kreide an die Tafel.'],
       ['','Zieh den Kreidestrich über die Buchstaben, in der richtigen Reihenfolge.'],

@@ -25,9 +25,6 @@ const spTri=x=>{const u=((x%2)+2)%2;return u<1?u:2-u};
 // Benötigte Kraft (0…1) und Breite des grünen Bereichs je nach Abstand zum Korb
 const spTarget=x=>Phaser.Math.Clamp(.3+(SRX-x)/300,.3,.88);
 const spWidth=x=>Math.max(.2,.3-(SRX-x)/1200);
-// Lob, vom Gerät eingesprochen (nur bei Ton an; fällt still weg, wenn der Browser keine Sprachausgabe hat)
-function spSay(s){try{if(!music||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(s.replace(/!/g,'').toLowerCase());u.lang='en-US';u.pitch=1.15;u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
 
 function makeTexturesSport(sc){
   // ---------- Turnhalle (Seitenansicht) ----------
@@ -137,8 +134,8 @@ class Sport extends Phaser.Scene{
     S.tSpot=S.add.text(0,SFL+5,'',{fontFamily:F,fontSize:'6px',color:'#1f4a9a'}).setOrigin(.5,0).setDepth(3);
     S.say=S.add.text(8,140,'',{fontFamily:F,fontSize:'7px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:3,y:3},lineSpacing:3,wordWrap:{width:150}}).setOrigin(0,1).setDepth(30).setVisible(false);
     S.pauseT=T(GW/2,GH/2,'PAUSE\n\nTIPPEN ZUM WEITERSPIELEN',8).setOrigin(.5).setAlign('center').setBackgroundColor('#1d1a17').setPadding(10,10).setVisible(false).setDepth(80);
-    S.makeInput();S.input.on('pointerdown',()=>S.warmSpeech());
-    S.events.once('shutdown',()=>{clearInterval(songTimer);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}});
+    S.makeInput();
+    S.events.once('shutdown',()=>clearInterval(songTimer));
     play('office');
     const dp=+(new URLSearchParams(location.search).get('phase'))||1;  // Test-Abkürzung: &phase=2 oder 3
     const key=S.touch?'B':'X';
@@ -150,13 +147,12 @@ class Sport extends Phaser.Scene{
       ['','GELB springt hoch, wenn du direkt neben ihm wirfst. Ein „!“ zeigt den Sprung an.']],()=>{play('sport');
       if(dp===2)S.startP2();else if(dp===3)S.startP3();else S.startSpot(0)});
   }
-  warmSpeech(){if(this.spoke||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;this.spoke=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
-  toggleMusic(){music=!music;this.btnM.setAlpha(music?1:.35);if(!music)try{speechSynthesis.cancel()}catch(e){}}
+  toggleMusic(){music=!music;this.btnM.setAlpha(music?1:.35);}
   msg(s,ms=1000){const t=this.tMsg;t.setText(s).setAlpha(1);this.tweens.killTweensOf(t);this.tweens.add({targets:t,alpha:0,delay:ms,duration:300})}
   talk(s,ms=1400){const S=this;S.say.setText(s).setVisible(true);S.talkT=ms/1000;if(S.sayEv)S.sayEv.remove();S.sayEv=S.time.delayedCall(ms,()=>S.say.setVisible(false))}
   praise(){const S=this,w=Phaser.Utils.Array.GetRandom(SP_PRAISE),t=S.tBig;
     t.setText(w).setAlpha(1).setScale(.3);S.tweens.killTweensOf(t);S.tweens.add({targets:t,scale:1,duration:260,ease:'Back.Out'});S.tweens.add({targets:t,alpha:0,delay:1100,duration:300});
-    spSay(w);[784,988,1175].forEach((f,i)=>snd(f,.1,'square',.045,0,i*.08))}
+    [784,988,1175].forEach((f,i)=>snd(f,.1,'square',.045,0,i*.08))}
   // ---------- Geräusche ----------
   bounce(v=.14){snd(175,.13,'triangle',v,-123);noise(.025,.025)}
   squeak(){if(this.sqCd>0)return;this.sqCd=.22;const f=1950+Math.random()*650;snd(f,.07,'square',.016,320);snd(f+180,.05,'sine',.02,-260,.05)}
