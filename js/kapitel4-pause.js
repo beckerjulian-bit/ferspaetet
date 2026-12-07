@@ -11,7 +11,7 @@ const PBUILD=[
   {ch:'K',r:[1,2,6,4],cage:1,name:'FAHRRADKÄFIG'},
   {ch:'H',r:[12,1,18,4],roof:'#4a4f58',fac:'#b8453a',name:'SPORTHALLE'},
   {ch:'H',r:[12,5,18,9],roof:'#555b65',fac:'#b8453a'},
-  {ch:'#',r:[19,4,35,7],roof:'#4a4f58',fac:'#a9553f',name:'FRIEDRICH-EBERT-SCHULE',wc:1},
+  {ch:'#',r:[19,4,35,7],roof:'#4a4f58',fac:'#a9553f',name:'FER',wc:1},
   {ch:'#',r:[38,1,41,3],roof:'#4a4f58'},
   {ch:'#',r:[36,4,45,7],roof:'#555b65',fac:'#a9553f'},
   {ch:'#',r:[36,8,38,16],roof:'#4a4f58',fac:'#a9553f'},
@@ -79,7 +79,7 @@ function makeTextures6(sc){
         if(b.fac==='#2f5fb0'){c.fillStyle='#9aa3ad';c.fillRect(x,y+h-8,w,2)}}
       if(b.clock){const cx=x+w/2,cy=y+h-12;c.fillStyle='#f4f4f4';c.beginPath();c.arc(cx,cy,5,0,7);c.fill();c.strokeStyle='#1d1a17';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx,cy-4);c.moveTo(cx,cy);c.lineTo(cx+3,cy);c.stroke();c.fillStyle='#b8453a';c.fillRect(cx-4,y+h-8,8,8)}
       if(b.name){const tc=b.light?'#1d1a17':'#fff',sh=b.light?'#f4f4f4':'#1d1a17',lab=(t,lx,ly,col,k=1)=>{for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]])mt(c,t,lx+ox,ly+oy,sh,k);mt(c,t,lx,ly,col,k)};
-        if(b.wc){lab(b.name,x+8,y+6,tc);lab('WC',x+w/2-7,y+h-20,'#ffd23f',2)}else{const k=b.name.length<=6?2:1;lab(b.name,x+w/2-mw(b.name,k)/2,y+h/2-6,tc,k)}}}
+        if(b.wc){lab(b.name,x+8,y+6,tc,2);lab('WC',x+w/2-7,y+h-20,'#ffd23f',2)}else{const k=b.name.length<=6?2:1;lab(b.name,x+w/2-mw(b.name,k)/2,y+h/2-6,tc,k)}}}
     // Ascheplatz: zwei Tore, Basketballkorb
     for(const gx of[4*PT+2,12*PT-4]){c.fillStyle='#f4f4f4';c.fillRect(gx,7*PT+4,2,PT*2);c.fillRect(gx-(gx<100?0:4),7*PT+4,6,2);c.fillRect(gx-(gx<100?0:4),9*PT+2,6,2)}
     c.fillStyle='#3a3f48';c.fillRect(13*PT+3,12*PT+4,2,10);c.fillStyle='#f4f4f4';c.fillRect(13*PT,12*PT,8,5);c.fillStyle='#e8762b';c.fillRect(13*PT+2,12*PT+5,4,1);
