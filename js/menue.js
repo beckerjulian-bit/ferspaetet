@@ -2,9 +2,9 @@
 // Szenen `Boot`, `Title`, `End` (Ergebnis nach jedem Kapitel) und `HS` (Highscore).
 
 // ---------- Szenen ----------
-class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTextures(this);makeTextures2(this);makeTextures3(this);makeTexturesKasse(this);makeTextures4(this);makeTextures5(this);makeTextures6(this);makeTextures7(this);
-  // Test-Abkürzung: index.html?kapitel=1…5 (oder =kasse, =hausaufgaben) springt direkt in die Szene
-  const k=new URLSearchParams(location.search).get('kapitel'),ziel={1:'level',2:'sek',3:'becker',4:'pause',5:'mathe',kasse:'kasse',hausaufgaben:'beckertop'}[k];
+class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTextures(this);makeTextures2(this);makeTextures3(this);makeTexturesKasse(this);makeTextures4(this);makeTextures5(this);makeTextures6(this);makeTextures7(this);makeTexturesKlo(this);
+  // Test-Abkürzung: index.html?kapitel=1…5 (oder =kasse, =hausaufgaben, =klo) springt direkt in die Szene
+  const k=new URLSearchParams(location.search).get('kapitel'),ziel={1:'level',2:'sek',3:'becker',4:'pause',5:'mathe',kasse:'kasse',hausaufgaben:'beckertop',klo:'klo'}[k];
   if(ziel){this.registry.set('score',0);this.registry.set('parts',{});if(ziel==='mathe')this.registry.set('k4',{parts:PSPOTS.length});this.scene.start(ziel)}else this.scene.start('title')}}
 
 class Title extends Phaser.Scene{
@@ -38,7 +38,7 @@ class End extends Phaser.Scene{
     const g=this.add.graphics();g.fillStyle(0x1d1a17,.92).fillRect(24,12,GW-48,184).lineStyle(2,0xffd23f).strokeRect(24,12,GW-48,184);
     const late=d.arrival-600,mins=Math.ceil(late/60);
     const T=(y,s,sz=8,col='#fff')=>this.add.text(GW/2,y,s,{fontFamily:F,fontSize:sz+'px',color:col,align:'center'}).setOrigin(.5,0);
-    T(22,`KAPITEL ${ch} GESCHAFFT!`,10,'#ffd23f');
+    T(22,ch==='klo'?'ZWISCHENSPIEL GESCHAFFT!':`KAPITEL ${ch} GESCHAFFT!`,10,'#ffd23f');
     let rows,next;
     if(ch===1){let best=null;try{best=JSON.parse(localStorage.getItem('zs-k1')||'null')}catch(e){}
       rows=[['Ankunft am Tor',fmt(d.arrival)+(late>0?` (+${mins} min)`:' pünktlich!')],['Geflügelrolle',d.roll?'geholt':'verpasst'],['Uhren gesammelt',d.clocks+' von 9'],['Zettel geworfen',String(d.thrown)],['Tauben verscheucht',String(d.pigs||0)],['Nerven verloren',String(d.lost)],['Easter Egg',d.egg?'E-Scooter gefunden':'nicht gefunden'],['Geheimlevel',d.secret?d.bonus+' Bonuspunkte':'nicht gefunden'],['Bestzeit',best!=null?fmt(best):'-']];
@@ -48,8 +48,9 @@ class End extends Phaser.Scene{
     else if(ch===4){rows=[['Gong um',fmt(d.arrival)],['Spickzettel-Teile',d.parts+' von '+PSPOTS.length],['Handy weg',d.caught+'x'],['Verdacht erregt',d.susp+'x']];next=null}
     else if(ch===5){rows=[['Abgabe um',fmt(d.arrival)],['Richtig gelöst',d.right+' von '+MATHE_N],['Note',d.note+' ('+['','sehr gut','gut','befriedigend','ausreichend'][d.note]+')'],['Falsche Kreuze',String(d.wrong)],['Spickzettel benutzt',String(d.used)],['Spickzettel abgenommen',String(d.caught)]];next=null}
     else if(ch===3){rows=[['Geschafft um',fmt(d.arrival)],['Treffer (Stufe 2)',d.hits+' von '+d.thrown+' Zetteln'],['Indikativ-Fehler',String(d.wrong||0)],['Nerven verloren',String(d.lost)],['Versuche',String(d.tries)]];next=null}
+    else if(ch==='klo'){rows=[['Zurück in B121',fmt(d.arrival)],['DRINGEND-Meter',d.urg+' %'],['Zusammenstöße',String(d.hits)],['Höflich gefragt',d.polite+'x'],['Versuche',String(d.tries)]];next=['WEITER: KAPITEL 4','pause']}
     const tot=this.registry.get('score')||0;rows.push(['PUNKTE KAPITEL',String(d.pts||0)],['PUNKTE GESAMT',String(tot)]);
-    if(ch===3){rows.push(['ZEITBONUS',String(Math.max(0,Math.round((2400-d.arrival)*2)))]);next=['WEITER: KAPITEL 4','pause']}
+    if(ch===3){rows.push(['ZEITBONUS',String(Math.max(0,Math.round((2400-d.arrival)*2)))]);next=['WEITER: ZWISCHENSPIEL','klo']}
     if(ch===4)next=['WEITER: KAPITEL 5','mathe'];
     if(ch===5){next=['WEITER ZUR HIGHSCORE','hs'];T(146,'Kapitel 6: Der Unterrichtsgang kommt bald!',6,'#ffd23f')}
     rows.forEach(([a,b],i)=>{const hl=a.startsWith('PUNKTE')||a==='ZEITBONUS';this.add.text(36,40+i*11,a,{fontFamily:F,fontSize:'7px',color:hl?'#ffd23f':'#c9ced4'});this.add.text(GW-36,40+i*11,b,{fontFamily:F,fontSize:'7px',color:hl?'#ffd23f':'#fff'}).setOrigin(1,0)});
