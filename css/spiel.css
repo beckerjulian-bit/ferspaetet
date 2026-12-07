@@ -1,0 +1,15 @@
+/* VOICE: frech, 8-Bit, Winterhumor
+   IDEA: ein rotes Handheld-Gehäuse, in dem die Wilhelmstraße läuft
+   PICTURE: das Spiel selbst, so groß wie möglich
+   COLOUR and TYPE: Tomatenrot, Schwarz, Signalgelb; Press Start 2P
+   LAYOUT: 16:9-Spielfläche zentriert, Rahmen bis zum Rand */
+:root{color-scheme:light dark;--case:#c8372d;--ink:#1d1a17;--hi:#ffd23f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--case);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Press Start 2P",monospace;color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#shell{position:fixed;inset:0;display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:radial-gradient(circle at 30% 20%,#e0483c,var(--case) 60%,#a52a22)}
+#game{position:relative;width:min(100%,calc((100dvh - 24px)*16/9));aspect-ratio:16/9;background:#10131f;box-shadow:0 0 0 6px var(--ink),0 0 0 12px var(--hi),12px 12px 0 12px var(--ink);border-radius:4px;overflow:hidden}
+#game canvas{image-rendering:pixelated;display:block}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(10px,1.6vw,16px);text-align:center;line-height:2}
+#turn{display:none;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:var(--hi);color:var(--ink);border:3px solid var(--ink);padding:8px 12px;font-size:10px;white-space:nowrap;z-index:9}
+@media (orientation:portrait) and (max-width:1100px){#turn{display:block}}

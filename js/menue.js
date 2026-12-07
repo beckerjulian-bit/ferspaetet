@@ -1,0 +1,98 @@
+// Zu spät! – Menüs
+// Szenen `Boot`, `Title`, `End` (Ergebnis nach jedem Kapitel) und `HS` (Highscore).
+
+// ---------- Szenen ----------
+class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTextures(this);makeTextures2(this);makeTextures3(this);makeTexturesKasse(this);makeTextures4(this);makeTextures5(this);makeTextures6(this);this.scene.start('title')}}
+
+class Title extends Phaser.Scene{
+  constructor(){super('title')}
+  create(){
+    this.add.image(0,0,'sky').setOrigin(0);this.add.image(0,96,'far').setOrigin(0);
+    this.add.tileSprite(0,GROUND,GW,32,'pave').setOrigin(0);
+    this.add.image(60,GROUND-22,'car5').setOrigin(.5,0);this.add.image(300,GROUND-20,'car2').setOrigin(.5,0);
+    const p=this.add.image(36,GROUND,'p_r1').setOrigin(.5,1).setScale(2);
+    this.time.addEvent({delay:160,loop:true,callback:()=>p.setTexture(p.texture.key==='p_r1'?'p_r2':'p_r1')});
+    this.add.text(GW/2,34,'ZU SPÄT!',{fontFamily:F,fontSize:'32px',color:'#ffd23f',stroke:'#1d1a17',strokeThickness:6}).setOrigin(.5);
+    this.add.text(GW/2,66,'EIN SCHULTAG IN 8 BIT',{fontFamily:F,fontSize:'8px',color:'#fff',stroke:'#1d1a17',strokeThickness:3}).setOrigin(.5);
+    const start=()=>{unlock();snd(660,.1);snd(880,.15,'square',.06,0,.1);this.registry.set('score',0);this.registry.set('parts',{});['k1','k2','k3','k2t'].forEach(k=>this.registry.remove(k));this.scene.start('level')};
+    const btn=(y,label,cb,main)=>{const b=this.add.text(GW/2,y,label,{fontFamily:F,fontSize:'9px',color:main?'#1d1a17':'#fff',backgroundColor:main?'#ffd23f':'#1d1a17',padding:{x:10,y:7}}).setOrigin(.5).setInteractive({useHandCursor:true});b.on('pointerdown',cb);return b};
+    const st=btn(100,'SPIEL STARTEN',start,true);this.tweens.add({targets:st,scale:1.06,duration:500,yoyo:true,repeat:-1});
+    btn(132,'HIGHSCORE',()=>{unlock();this.scene.start('hs',{})},false);
+    this.add.text(GW/2,206,'LINKS/RECHTS LAUFEN · A SPRINGEN · B WERFEN',{fontFamily:F,fontSize:'6px',color:'#fff'}).setOrigin(.5);
+    this.input.keyboard.once('keydown-ENTER',start);
+  }
+}
+
+function addScore(sc,ch,pts){const p=Object.assign({},sc.registry.get('parts')||{});p[ch]=pts;sc.registry.set('parts',p);sc.registry.set('score',Object.values(p).reduce((a,b)=>a+b,0))}
+const HSKEY='zs-highscore';
+function loadHS(){try{const a=JSON.parse(localStorage.getItem(HSKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function saveHS(a){try{localStorage.setItem(HSKEY,JSON.stringify(a))}catch(e){}}
+class End extends Phaser.Scene{
+  constructor(){super('end')}
+  create(d){
+    const ch=d.ch||1;
+    this.add.image(0,0,'sky').setOrigin(0);this.add.image(-60,GROUND,'schule').setOrigin(0,1);this.add.tileSprite(0,GROUND,GW,32,'pave').setOrigin(0);
+    const g=this.add.graphics();g.fillStyle(0x1d1a17,.92).fillRect(24,12,GW-48,184).lineStyle(2,0xffd23f).strokeRect(24,12,GW-48,184);
+    const late=d.arrival-600,mins=Math.ceil(late/60);
+    const T=(y,s,sz=8,col='#fff')=>this.add.text(GW/2,y,s,{fontFamily:F,fontSize:sz+'px',color:col,align:'center'}).setOrigin(.5,0);
+    T(22,`KAPITEL ${ch} GESCHAFFT!`,10,'#ffd23f');
+    let rows,next;
+    if(ch===1){let best=null;try{best=JSON.parse(localStorage.getItem('zs-k1')||'null')}catch(e){}
+      rows=[['Ankunft am Tor',fmt(d.arrival)+(late>0?` (+${mins} min)`:' pünktlich!')],['Geflügelrolle',d.roll?'geholt':'verpasst'],['Uhren gesammelt',d.clocks+' von 9'],['Zettel geworfen',String(d.thrown)],['Tauben verscheucht',String(d.pigs||0)],['Nerven verloren',String(d.lost)],['Easter Egg',d.egg?'E-Scooter gefunden':'nicht gefunden'],['Geheimlevel',d.secret?d.bonus+' Bonuspunkte':'nicht gefunden'],['Bestzeit',best!=null?fmt(best):'-']];
+      next=['WEITER: KAPITEL 2','sek','level']}
+    else if(ch===2){rows=[['Raum gefunden',fmt(d.arrival)+(late>0?` (+${mins} min)`:'')],['Höflichkeit',d.polite+' %'],['Höfliche Antworten',d.good+' von '+d.answered],['Versuche',String(d.tries)],['Nächster Raum','B121, Herr Becker']];
+      next=['WEITER: KAPITEL 3','becker','sek']}
+    else if(ch===4){rows=[['Gong um',fmt(d.arrival)],['Spickzettel-Teile',d.parts+' von 3'],['Handy weg',d.caught+'x'],['Verdacht erregt',d.susp+'x']];next=null}
+    else if(ch===3){rows=[['Geschafft um',fmt(d.arrival)],['Treffer (Stufe 2)',d.hits+' von '+d.thrown+' Zetteln'],['Indikativ-Fehler',String(d.wrong||0)],['Nerven verloren',String(d.lost)],['Versuche',String(d.tries)]];next=null}
+    const tot=this.registry.get('score')||0;rows.push(['PUNKTE KAPITEL',String(d.pts||0)],['PUNKTE GESAMT',String(tot)]);
+    if(ch===3){rows.push(['ZEITBONUS',String(Math.max(0,Math.round((2400-d.arrival)*2)))]);next=['WEITER: KAPITEL 4','pause']}
+    if(ch===4){next=['WEITER ZUR HIGHSCORE','hs'];T(130,'Kapitel 5: Die Mathearbeit\nkommt bald!',7,'#ffd23f')}
+    rows.forEach(([a,b],i)=>{const hl=a.startsWith('PUNKTE')||a==='ZEITBONUS';this.add.text(36,40+i*11,a,{fontFamily:F,fontSize:'7px',color:hl?'#ffd23f':'#c9ced4'});this.add.text(GW-36,40+i*11,b,{fontFamily:F,fontSize:'7px',color:hl?'#ffd23f':'#fff'}).setOrigin(1,0)});
+    const btn=(x,label,cb,main)=>{const b=this.add.text(x,172,label,{fontFamily:F,fontSize:'7px',color:main?'#1d1a17':'#fff',backgroundColor:main?'#ffd23f':'#3a3f48',padding:{x:6,y:5}}).setOrigin(.5,0).setInteractive({useHandCursor:true});b.on('pointerdown',cb);return b};
+    this.time.delayedCall(700,()=>{
+      const go=()=>{if(ch===3){const tb=Math.max(0,Math.round((2400-d.arrival)*2));const p=Object.assign({},this.registry.get('parts')||{});p.tb=tb;this.registry.set('parts',p);this.registry.set('score',Object.values(p).reduce((a,b)=>a+b,0))}if(next[1]==='hs')this.scene.start('hs',{total:this.registry.get('score')});else this.scene.start(next[1])};
+      btn(GW/2,next[0],go,true);this.input.keyboard.once('keydown-ENTER',go)
+    });
+  }
+}
+
+class HS extends Phaser.Scene{
+  constructor(){super('hs')}
+  init(d){this.d=d||{}}
+  create(){
+    const S=this;S.add.image(0,0,'sky').setOrigin(0);S.add.image(0,96,'far').setOrigin(0);S.add.tileSprite(0,GROUND,GW,32,'pave').setOrigin(0);
+    const g=S.add.graphics();g.fillStyle(0x1d1a17,.94).fillRect(40,8,GW-80,196).lineStyle(2,0xffd23f).strokeRect(40,8,GW-80,196);
+    S.add.text(GW/2,16,'HIGHSCORE',{fontFamily:F,fontSize:'12px',color:'#ffd23f'}).setOrigin(.5,0);
+    S.listObjs=[];
+    if(S.d.total!=null&&!S.d.saved)S.askName();else S.showList(S.d.mark);
+  }
+  showList(mark){
+    const S=this;for(const o of S.listObjs)o.destroy();S.listObjs=[];
+    const list=loadHS().sort((a,b)=>b.score-a.score).slice(0,10);
+    if(!list.length)S.listObjs.push(S.add.text(GW/2,90,'Noch keine Einträge.\nSei die oder der Erste!',{fontFamily:F,fontSize:'7px',color:'#fff',align:'center'}).setOrigin(.5));
+    list.forEach((e,i)=>{const y=36+i*13,col=(mark&&e.id===mark)?'#ffd23f':'#fff';
+      S.listObjs.push(S.add.text(56,y,String(i+1).padStart(2,' ')+'.',{fontFamily:F,fontSize:'7px',color:'#9aa3ad'}));
+      S.listObjs.push(S.add.text(84,y,String(e.name||'?').slice(0,12),{fontFamily:F,fontSize:'7px',color:col}));
+      S.listObjs.push(S.add.text(GW-56,y,String(e.score),{fontFamily:F,fontSize:'7px',color:col}).setOrigin(1,0))});
+    const b=S.add.text(GW/2,180,'NEUES SPIEL',{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:8,y:5}}).setOrigin(.5,0).setInteractive({useHandCursor:true});
+    b.on('pointerdown',()=>S.scene.start('title'));S.listObjs.push(b);S.input.keyboard.once('keydown-ENTER',()=>S.scene.start('title'));
+  }
+  askName(){
+    const S=this,tot=S.d.total;
+    S.add.text(GW/2,44,'DEINE PUNKTE',{fontFamily:F,fontSize:'7px',color:'#c9ced4'}).setOrigin(.5,0);
+    S.add.text(GW/2,58,String(tot),{fontFamily:F,fontSize:'16px',color:'#fff'}).setOrigin(.5,0);
+    const rank=loadHS().filter(e=>e.score>tot).length+1;
+    S.add.text(GW/2,84,'PLATZ '+rank,{fontFamily:F,fontSize:'8px',color:'#ffd23f'}).setOrigin(.5,0);
+    S.add.text(GW/2,104,'Trag deinen Namen ein:',{fontFamily:F,fontSize:'7px',color:'#fff'}).setOrigin(.5,0);
+    const host=document.getElementById('game'),inp=document.createElement('input');
+    inp.type='text';inp.maxLength=12;inp.placeholder='Name';inp.autocomplete='off';inp.setAttribute('aria-label','Dein Name für die Highscore-Liste');
+    Object.assign(inp.style,{position:'absolute',left:'32%',width:'36%',top:'55%',height:'9%',font:'16px "Press Start 2P",monospace',textAlign:'center',border:'3px solid #ffd23f',background:'#fffbe8',color:'#1d1a17',padding:'0 6px',zIndex:20,borderRadius:'0',touchAction:'auto',webkitUserSelect:'text',userSelect:'text'});
+    host.appendChild(inp);setTimeout(()=>{try{inp.focus()}catch(e){}},300);
+    const save=()=>{const name=(inp.value||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,12)||'Anonym';inp.remove();
+      const id=Date.now()+'-'+Math.random().toString(36).slice(2,6);const a=loadHS();a.push({id,name,score:tot,date:new Date().toLocaleDateString('de-DE')});a.sort((x,y)=>y.score-x.score);saveHS(a.slice(0,50));snd(784,.1);snd(1046,.15,'square',.06,0,.1);
+      S.scene.restart({total:tot,saved:true,mark:id})};
+    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')save()});
+    const b=S.add.text(GW/2,152,'EINTRAGEN',{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:8,y:5}}).setOrigin(.5,0).setInteractive({useHandCursor:true});b.on('pointerdown',save);
+    S.events.once('shutdown',()=>{if(inp.parentNode)inp.remove()});
+  }
+}

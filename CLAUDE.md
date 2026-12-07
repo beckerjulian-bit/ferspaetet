@@ -10,14 +10,16 @@ Konzept-Dokument (Story, Level, Bosse, Items): https://claude.ai/artifact/LVkzFn
 - Optional später: Capacitor + Xcode auf dem Mac (Apple-Entwicklerkonto nötig, bisher keins vorhanden).
 
 ## Technik (aktueller Stand)
-- Eine Datei `index.html`, Phaser 3.80.1 vom CDN (cdnjs), Schrift „Press Start 2P“ von Google Fonts.
+- Phaser 3.80.1 vom CDN (cdnjs), Schrift „Press Start 2P“ von Google Fonts. Kein Build-Schritt: `index.html` lädt `css/spiel.css` und normale `<script>`-Dateien (keine ES-Module, globaler Gültigkeitsbereich, läuft auch per Doppelklick ohne Server).
+- Dateien in `js/`, Ladereihenfolge in `index.html` ist wichtig: `grundlagen.js` (Konstanten, `FONT`/`mt()`, `pix()`/`canv()`, Ton, Spielerfigur) → `kapitel1-wilhelmstrasse.js` (`Level`; andere Szenen kopieren Methoden aus `Level.prototype`, z. B. `startDialog`, `makeInput`) → `kapitel2-sekretariat.js` (`Sek`) → `geheimlevel-kasse.js` (`Kasse`) → `kapitel3-becker.js` (`Becker`) → `kapitel3-hausaufgaben.js` (`BeckerTop`) → `kapitel4-pause.js` (`Pause`) → `menue.js` (`Boot`, `Title`, `End`, `HS`, `addScore`, Highscore) → `start.js` (Phaser-Game, Szenenliste). Jede Szenendatei bringt ihre eigene `makeTextures…()`-Funktion und ihren Song mit; `Boot` ruft alle Texturfunktionen auf. Neues Kapitel = neue Datei, in `index.html`, `Boot` und der Szenenliste in `start.js` eintragen.
+- Lokal testen: `python3 -m http.server 8123` im Projektordner, dann http://127.0.0.1:8123/ Den Server per Bash im Hintergrund starten (`--bind 127.0.0.1`); der Eintrag „spiel“ in `.claude/launch.json` hängt sich nur an diesen Server an (direkt aus der App gestartet scheitert Python am Zugriff auf den Ordner „Dokumente“).
 - Logische Auflösung 384×216, `pixelArt: true`, Skalierung FIT. Alle Grafiken werden im Code als Pixel-Art erzeugt (`pix()` aus Zeichen-Rastern, `canv()` für Canvas-Zeichnungen), keine Bilddateien.
 - Eigene 3×5-Pixelschrift `mt()` für Schilder in Texturen (Glyphen in `FONT`, inkl. Ä Ö Ü € & = + | ( )).
 - Sound und Musik: WebAudio-Chiptune im Code (`snd()`, `noise()`, `SONGS`, `play()`), keine Audio-Dateien. Ton erst nach erstem Antippen (`unlock()`).
 - Touch-Steuerung im Spiel gezeichnet: ◀ ▶ A (Springen) B (Werfen); in Draufsicht-Leveln Steuerkreuz + A/B. Tastatur: Pfeile, Leertaste, X, P (Pause), M (Musik).
 - Spielstand zwischen Kapiteln über `registry` (k1…k4, `score`, `parts`). Highscore in `localStorage` (Schlüssel `zs-highscore`), also nur pro Gerät.
 - Test-Hooks: `window.__zs` (Phaser-Game), `window.__zsMap` (Karte Kapitel 4). Getestet wurde headless mit Playwright (Phaser lokal per npm eingebunden, Route auf die CDN-URL).
-- Empfehlung: Code in Module/Dateien aufteilen (eine Datei pro Szene), Git einrichten.
+- Git-Repository (Zweig `main`). Name/E-Mail nur lokal im Repo gesetzt; vor einem Upload zu GitHub die private E-Mail durch die GitHub-noreply-Adresse ersetzen.
 
 ## Ablauf (linear, keine Kapitelwahl)
 Titel („Spiel starten“, „Highscore“) → Kapitel 1 → 2 → 3 → 4 → Highscore mit Namenseingabe (max. 12 Zeichen, Top 10). Nach jedem Kapitel Ergebnisbildschirm mit Punkten, nur „Weiter“. Scheitern wiederholt nur die betroffene Stelle/Stufe.
