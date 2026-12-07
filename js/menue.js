@@ -45,7 +45,7 @@ class End extends Phaser.Scene{
       next=['WEITER: KAPITEL 2','sek','level']}
     else if(ch===2){rows=[['Raum gefunden',fmt(d.arrival)+(late>0?` (+${mins} min)`:'')],['Höflichkeit',d.polite+' %'],['Höfliche Antworten',d.good+' von '+d.answered],['Versuche',String(d.tries)],['Nächster Raum','B121, Herr Becker']];
       next=['WEITER: KAPITEL 3','becker','sek']}
-    else if(ch===4){rows=[['Gong um',fmt(d.arrival)],['Spickzettel-Teile',d.parts+' von 3'],['Handy weg',d.caught+'x'],['Verdacht erregt',d.susp+'x']];next=null}
+    else if(ch===4){rows=[['Gong um',fmt(d.arrival)],['Spickzettel-Teile',d.parts+' von '+PSPOTS.length],['Handy weg',d.caught+'x'],['Verdacht erregt',d.susp+'x']];next=null}
     else if(ch===3){rows=[['Geschafft um',fmt(d.arrival)],['Treffer (Stufe 2)',d.hits+' von '+d.thrown+' Zetteln'],['Indikativ-Fehler',String(d.wrong||0)],['Nerven verloren',String(d.lost)],['Versuche',String(d.tries)]];next=null}
     const tot=this.registry.get('score')||0;rows.push(['PUNKTE KAPITEL',String(d.pts||0)],['PUNKTE GESAMT',String(tot)]);
     if(ch===3){rows.push(['ZEITBONUS',String(Math.max(0,Math.round((2400-d.arrival)*2)))]);next=['WEITER: KAPITEL 4','pause']}

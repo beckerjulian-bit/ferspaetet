@@ -24,7 +24,9 @@ const PMAP=(()=>{const g=[];for(let r=0;r<PH4;r++)g.push(Array(PW).fill('g'));
   const rect=(c0,r0,c1,r1,ch)=>{for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(g[r]&&c>=0&&c<PW)g[r][c]=ch};
   const pts=(ch,list)=>{for(const[c,r]of list)g[r][c]=ch};
   rect(4,5,11,11,'r');                                   // Ascheplatz
-  rect(13,10,14,18,'w');pts('w',[[8,18],[9,18],[10,17],[11,17],[12,16]]); // Wege am Sportplatz
+  rect(13,10,14,18,'w');                                // Asphaltweg an der Sporthalle
+  rect(15,15,20,15,'w');                                // Asphaltweg an der Aula entlang zum Schulhof
+  pts('v',[[12,15],[12,16],[11,16],[11,17],[10,17],[9,17],[9,18],[8,18],[7,18],[7,19],[6,19],[5,19]]); // Schrägweg bis zum MGH (begehbar, als glatter Streifen gezeichnet)
   rect(21,9,32,17,'.');rect(33,16,35,17,'.');rect(36,17,38,17,'.');rect(26,18,34,20,'.'); // Schulhof + Durchgang zur Mensa
   rect(33,9,35,13,'d');                                  // dunkler Pflasterstreifen mit Hüpfspiel
   rect(20,8,35,8,'L');                                   // überdachter Laubengang vor dem WC-Trakt
@@ -35,16 +37,16 @@ const PMAP=(()=>{const g=[];for(let r=0;r<PH4;r++)g.push(Array(PW).fill('g'));
   rect(22,16,23,16,'X');rect(30,16,31,16,'X');           // Tischtennisplatten
   rect(26,21,34,21,'k');rect(26,22,34,25,'m');           // Kette + MGH-Schulhof
   g[10][30]='o';                                         // bunter Kreis
-  pts('T',[[26,9],[1,9],[1,14],[9,2],[22,2],[28,1],[33,2],[44,2],[45,9],[40,9],[46,16],[14,19],[17,18],[20,19],[23,18],[16,16],[19,16],[1,19],[7,19]]);
-  pts('b',[[4,6],[4,7],[2,11],[2,12],[22,9],[15,18],[18,19],[22,19],[25,19],[31,20],[44,17],[3,18],[12,19],[39,17]]);
+  pts('T',[[26,9],[1,9],[1,14],[9,2],[22,2],[28,1],[33,2],[44,2],[45,9],[40,9],[46,16],[14,19],[17,18],[20,19],[23,18],[16,16],[19,16],[10,19]]);
+  pts('b',[[4,6],[4,7],[2,11],[2,12],[22,9],[15,18],[18,19],[22,19],[25,19],[31,20],[44,17],[4,17],[12,19],[39,17]]);
   for(let c=0;c<PW;c++){g[0][c]='=';g[PH4-1][c]='=';}for(let r=0;r<PH4;r++){g[r][0]='=';g[r][PW-1]='=';}
   return g})();
 const PSOLID=new Set(['#','H','A','M','E','K','W','T','P','X','k','m','=']);
 const PBLOCK=new Set(['#','H','A','M','E','K','W','T','P','=']); // versperrt den Blick der Aufsichten
 const PZONE=24; // halbe Kantenlänge der Handy-Ecken-Zone in Pixeln (3×3 Felder)
-const PSPOTS=[{c:2,r:6,name:'SPORTPLATZ-ECKE'},{c:20,r:9,name:'LAUBENGANG-ECKE'},{c:33,r:19,name:'ECKE ZUR MENSA'}];
+const PSPOTS=[{c:2,r:6,name:'SPORTPLATZ-ECKE'},{c:20,r:9,name:'LAUBENGANG-ECKE'},{c:33,r:19,name:'ECKE ZUR MENSA'},{c:2,r:19,name:'MGH-ECKE'}];
 const PSTART={c:41,r:9}; // Start und Neustart: Wiese hinter dem Ostflügel beim Kletterwürfel
-const PGUARDS=[[[5,8],[5,12],[11,12],[11,8]],[[3,16],[12,16],[12,13]],   // Sportplatz
+const PGUARDS=[[[5,8],[5,12],[11,12],[11,8]],[[12,16],[3,16],[12,13]],   // Sportplatz (dreht sich bei [3,16] Richtung MGH-Ecke)
   [[22,10],[31,10],[31,13],[22,13]],[[21,17],[29,17]],                    // Schulhof
   [[23,8],[28,8]],[[30,8],[35,8],[35,12]],                                // Laubengang
   [[27,20],[30,20]]];                                                     // an der Kette zum MGH
@@ -52,9 +54,9 @@ window.__zsMap={get m(){return PMAP},get s(){return PSOLID},get p(){return PSPOT
 function makeTextures6(sc){
   canv(sc,'pausemap',PW*PT,PH4*PT,c=>{const R=rng(77),rnd=n=>Math.floor(R()*n);
     const snow=(x,y,n)=>{c.fillStyle='#f4f8ff';for(let i=0;i<n;i++)c.fillRect(x+rnd(15),y+rnd(15),2,1)};
-    const BASE={g:'#5d8a4e',b:'#5d8a4e',T:'#5d8a4e',r:'#b5603f',w:'#a7a49c','.':'#c39a82',P:'#c39a82',X:'#c39a82',o:'#c39a82',d:'#6b6662',L:'#8a929c',s:'#e3cf98',W:'#e3cf98',k:'#c39a82',m:'#9aa3ad','=':'#3a5a3a'};
+    const BASE={g:'#5d8a4e',v:'#5d8a4e',b:'#5d8a4e',T:'#5d8a4e',r:'#b5603f',w:'#a7a49c','.':'#c39a82',P:'#c39a82',X:'#c39a82',o:'#c39a82',d:'#6b6662',L:'#8a929c',s:'#e3cf98',W:'#e3cf98',k:'#c39a82',m:'#9aa3ad','=':'#3a5a3a'};
     for(let r=0;r<PH4;r++)for(let q=0;q<PW;q++){const x=q*PT,y=r*PT,ch=PMAP[r][q];c.fillStyle=BASE[ch]||'#4a4f58';c.fillRect(x,y,PT,PT);
-      if(ch==='g'||ch==='b'||ch==='T'){for(let i=0;i<5;i++){c.fillStyle=R()<.5?'#6b9a5a':'#4f7a42';c.fillRect(x+rnd(15),y+rnd(15),1,2)}snow(x,y,3)}
+      if(ch==='g'||ch==='v'||ch==='b'||ch==='T'){for(let i=0;i<5;i++){c.fillStyle=R()<.5?'#6b9a5a':'#4f7a42';c.fillRect(x+rnd(15),y+rnd(15),1,2)}snow(x,y,3)}
       if(ch==='r'){c.fillStyle='#c4704f';for(let i=0;i<4;i++)c.fillRect(x+rnd(15),y+rnd(15),1,1);if(R()<.22){c.fillStyle='#7a8a4e';c.fillRect(x+rnd(8),y+rnd(8),6+rnd(6),4+rnd(5))}}
       if(ch==='.'||ch==='P'||ch==='X'||ch==='o'||ch==='k'){c.fillStyle='#b48b74';for(let k=0;k<PT;k+=4){c.fillRect(x+((k+r*4)%PT),y+k,3,1)}if(R()<.15)snow(x,y,1)}
       if(ch==='d'){c.fillStyle='#5f5a57';for(let k=0;k<PT;k+=4)c.fillRect(x+((k+r*4)%PT),y+k,3,1)}
@@ -63,6 +65,8 @@ function makeTextures6(sc){
       if(ch==='s'||ch==='W'){c.fillStyle='#cdb87f';c.fillRect(x+rnd(14),y+rnd(14),2,1)}
       if(ch==='L'){c.fillStyle='#a7aeb6';c.fillRect(x,y,PT,3);c.fillStyle='#6a727c';c.fillRect(x,y+PT-2,PT,2);if(q%2===0){c.fillStyle='#4a5058';c.fillRect(x+7,y+PT-5,3,5)}}
       if(ch==='='){c.fillStyle='#4f7a42';c.fillRect(x+2,y+2,PT-4,PT-4);c.fillStyle='#f4f8ff';c.fillRect(x+3,y+2,6,2)}}
+    // Schrägweg vom Weg an der Sporthalle bis zum MGH als glatter Asphaltstreifen
+    c.lineCap='butt';c.strokeStyle='#96938b';c.lineWidth=22;c.beginPath();c.moveTo(13*PT+2,15*PT+4);c.lineTo(5*PT,20*PT);c.stroke();c.strokeStyle='#a7a49c';c.lineWidth=18;c.beginPath();c.moveTo(13*PT+2,15*PT+4);c.lineTo(5*PT,20*PT);c.stroke();
     // Gebäude: Dach mit Schnee, Fassade unten, Namen
     for(const b of PBUILD){const[c0,r0,c1,r1]=b.r,x=c0*PT,y=r0*PT,w=(c1-c0+1)*PT,h=(r1-r0+1)*PT;
       if(b.cage){c.fillStyle='#7d8691';c.fillRect(x,y,w,h);c.fillStyle='#9aa3ad';c.fillRect(x+2,y+2,w-4,h-4);c.fillStyle='#5f6b77';for(let k=4;k<w;k+=6)c.fillRect(x+k,y,1,h);for(let k=4;k<h;k+=6)c.fillRect(x,y+k,w,1);
@@ -136,7 +140,7 @@ class Pause extends Phaser.Scene{
     S.input.keyboard.on('keydown',e=>{if(S.dialog&&['Space','Enter','KeyX','ArrowUp'].includes(e.code))S.advance();else if(e.code==='KeyP'){S.paused=!S.paused;window.__zsPaused=S.paused}});
     S.events.once('shutdown',()=>clearInterval(songTimer));
     play('office');
-    S.startDialog([['','KAPITEL 4: DIE PAUSE'],['','09:35 Uhr. Gong! Große Pause. Draußen liegt Schnee.'],['DU','Nächste Stunde Mathearbeit … und ich hab nichts gelernt.'],['DU','Die KI auf meinem Handy könnte mir einen Spickzettel bauen. Aber Handys sind auf dem Schulhof verboten.'],['DU','Also ab in die Ecken, wo keine Aufsicht hinguckt: hinten am Sportplatz beim Fahrradkäfig, ganz hinten im Laubengang an der Aula und an der Ecke zur Mensa.'],['DU','Nur nicht rüber auf den Schulhof vom MGH. Da ist sowieso die Kette gespannt.'],['','Halte an jeder Handy-Ecke B gedrückt, bis der Spickzettel-Teil geladen ist. Bleib aus den gelben Blickfeldern der Aufsichten, sonst: Handy weg!'],['','In Büschen bist du unsichtbar. Den Durstlöscher trinkst du mit A aus. Der Knall lenkt alle Aufsichten in der Nähe ab. Der Gong kommt um 09:50.']],()=>{S.running=true;play('becker')});
+    S.startDialog([['','KAPITEL 4: DIE PAUSE'],['','09:35 Uhr. Gong! Große Pause. Draußen liegt Schnee.'],['DU','Nächste Stunde Mathearbeit … und ich hab nichts gelernt.'],['DU','Die KI auf meinem Handy könnte mir einen Spickzettel bauen. Aber Handys sind auf dem Schulhof verboten.'],['DU','Also ab in die Ecken, wo keine Aufsicht hinguckt: hinten am Sportplatz beim Fahrradkäfig, ganz hinten im Laubengang an der Aula und an der Ecke zur Mensa. Und ganz hinten links am MGH verstecken sich auch immer welche.'],['DU','Nur nicht rüber auf den Schulhof vom MGH. Da ist sowieso die Kette gespannt.'],['','Halte an jeder Handy-Ecke B gedrückt, bis der Spickzettel-Teil geladen ist. Bleib aus den gelben Blickfeldern der Aufsichten, sonst: Handy weg!'],['','In Büschen bist du unsichtbar. Den Durstlöscher trinkst du mit A aus. Der Knall lenkt alle Aufsichten in der Nähe ab. Der Gong kommt um 09:50.']],()=>{S.running=true;play('becker')});
   }
   solidAt(x,y){const c=Math.floor(x/PT),r=Math.floor(y/PT);if(r<0||c<0||r>=PH4||c>=PW)return true;return PSOLID.has(PMAP[r][c])}
   tileAt(x,y){const c=Math.floor(x/PT),r=Math.floor(y/PT);return(PMAP[r]||[])[c]}
@@ -154,10 +158,10 @@ class Pause extends Phaser.Scene{
     const r=S.add.circle(S.p.x,S.p.y,6,0xffffff,0).setStrokeStyle(2,0xffffff).setDepth(15);S.tweens.add({targets:r,radius:120,alpha:0,duration:600,onComplete:()=>r.destroy()})}
   finish(full){
     const S=this;S.running=false;S.ui.clear();S.tPhone.setText('');play(null);
-    const lines=full?[['','Spickzettel komplett! Die KI hat geliefert:'],['HANDY','Binomische Formeln: (a+b)² = a² + 2ab + b². Satz des Pythagoras: a² + b² = c². Prozentwert: W = G · p : 100.'],['DU','Perfekt. Jetzt nur noch unbemerkt in die Mathearbeit …'],['','GONG! Die Pause ist vorbei.']]
-      :[['','GONG! Die Pause ist vorbei.'],['DU',`Mist, der Spickzettel ist nur zu ${S.parts} von 3 fertig …`],['DU','Na ja. Vielleicht hätte ich einfach lernen sollen.']];
+    const lines=full?[['','Spickzettel komplett! Die KI hat geliefert:'],['HANDY','Binomische Formeln: (a+b)² = a² + 2ab + b². Satz des Pythagoras: a² + b² = c². Prozentwert: W = G · p : 100. Volumen Quader: V = a · b · c.'],['DU','Perfekt. Jetzt nur noch unbemerkt in die Mathearbeit …'],['','GONG! Die Pause ist vorbei.']]
+      :[['','GONG! Die Pause ist vorbei.'],['DU',`Mist, der Spickzettel ist nur zu ${S.parts} von ${PSPOTS.length} fertig …`],['DU','Na ja. Vielleicht hätte ich einfach lernen sollen.']];
     [523,659,784].forEach((f,i)=>snd(f,.15,'square',.05,0,i*.12));
-    S.startDialog(lines,()=>{const left=Math.max(0,7200-S.gsec),pts=Math.max(0,S.parts*400+(full?600:0)+Math.round(left*1.5)-S.caughtN*150-S.suspN*50);addScore(S,4,pts);S.registry.set('k4',{parts:S.parts,time:S.gsec});
+    S.startDialog(lines,()=>{const left=Math.max(0,7200-S.gsec),pts=Math.max(0,S.parts*300+(full?600:0)+Math.round(left*1.5)-S.caughtN*150-S.suspN*50);addScore(S,4,pts);S.registry.set('k4',{parts:S.parts,time:S.gsec});
       S.scene.start('end',{ch:4,pts,arrival:S.gsec,parts:S.parts,caught:S.caughtN,susp:S.suspN})});
   }
   update(time,dms){
@@ -171,7 +175,7 @@ class Pause extends Phaser.Scene{
     if(showPad){const P=S.padC;g.fillStyle(0x1d1a17,.45).fillCircle(P.x,P.y,P.r).lineStyle(2,0xffffff,.6).strokeCircle(P.x,P.y,P.r);g.fillStyle(0xffffff,.8).fillTriangle(P.x,P.y-25,P.x-6,P.y-15,P.x+6,P.y-15).fillTriangle(P.x,P.y+25,P.x-6,P.y+15,P.x+6,P.y+15).fillTriangle(P.x-25,P.y,P.x-15,P.y-6,P.x-15,P.y+6).fillTriangle(P.x+25,P.y,P.x+15,P.y-6,P.x+15,P.y+6);
       for(const[b,on]of[[S.btnA,aDown],[S.btnB,bDown]]){g.fillStyle(0x1d1a17,on?.75:.4).fillCircle(b.x,b.y,b.r).lineStyle(2,0xffffff,on?.9:.5).strokeCircle(b.x,b.y,b.r)}}
     const h=S.hud;h.clear();h.fillStyle(0x1d1a17,.9).fillRect(0,0,GW,16);S.hearts.forEach((hh,i)=>hh.setTexture(i<S.hp?'heart':'heart0'));
-    S.tInfo.setText(`SPICKZETTEL ${S.parts}/3`);S.tTime.setText(fmt(S.gsec)+' / GONG 09:50').setColor(S.gsec>6900?'#ff6b5e':'#fff');
+    S.tInfo.setText(`SPICKZETTEL ${S.parts}/${PSPOTS.length}`);S.tTime.setText(fmt(S.gsec)+' / GONG 09:50').setColor(S.gsec>6900?'#ff6b5e':'#fff');
     h.fillStyle(0x1d1a17,.85).fillRect(4,18,82,10).fillStyle(0x444444).fillRect(46,20,38,6).fillStyle(S.susp>70?0xe33333:0xff9f80).fillRect(46,20,.38*S.susp,6);
     S.drawZones(time);
     if(S.dialog||S.paused||!S.running){S.drawCones();S.arrowG.clear();return}
@@ -192,7 +196,7 @@ class Pause extends Phaser.Scene{
     if(bDown&&spot){spot.prog+=dt/3;const w=120;S.ui.fillStyle(0xf4f4f4).fillRect(GW/2-w/2-4,136,w+8,28).lineStyle(2,0x1d1a17).strokeRect(GW/2-w/2-4,136,w+8,28).fillStyle(0xdddddd).fillRect(GW/2-w/2,154,w,5).fillStyle(0x2f6fd6).fillRect(GW/2-w/2,154,w*Math.min(1,spot.prog),5);
       S.tPhone.setText(['KI: Mach mir einen Spickzettel …','KI: Schreibe Formeln …','KI: Fast fertig …'][Math.min(2,Math.floor(spot.prog*3))]).setY(144);
       if(Math.floor(time/200)%2)snd(1500,.02,'square',.015);
-      if(spot.prog>=1){spot.done=true;S.parts++;spot.m.destroy();spot.lbl.setText('ERLEDIGT').setBackgroundColor('#3fa66b');S.msg(`SPICKZETTEL-TEIL ${S.parts}/3!`,1300);[784,988,1175].forEach((f,i)=>snd(f,.08,'square',.05,0,i*.07));if(S.parts>=3){S.finish(true);return}}}
+      if(spot.prog>=1){spot.done=true;S.parts++;spot.m.destroy();spot.lbl.setText('ERLEDIGT').setBackgroundColor('#3fa66b');S.msg(`SPICKZETTEL-TEIL ${S.parts}/${PSPOTS.length}!`,1300);[784,988,1175].forEach((f,i)=>snd(f,.08,'square',.05,0,i*.07));if(S.parts>=PSPOTS.length){S.finish(true);return}}}
     else if(bDown&&!spot&&!S.noSpotMsg){S.noSpotMsg=true;S.msg('HIER IST ES ZU RISKANT!',900);S.time.delayedCall(1200,()=>S.noSpotMsg=false)}
     // Items
     for(const it of S.items){if(it.got)continue;if(Math.hypot(it.x-S.p.x,it.y-S.p.y)<10){it.got=true;it.spr.destroy();
