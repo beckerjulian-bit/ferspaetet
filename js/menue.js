@@ -2,7 +2,10 @@
 // Szenen `Boot`, `Title`, `End` (Ergebnis nach jedem Kapitel) und `HS` (Highscore).
 
 // ---------- Szenen ----------
-class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTextures(this);makeTextures2(this);makeTextures3(this);makeTexturesKasse(this);makeTextures4(this);makeTextures5(this);makeTextures6(this);this.scene.start('title')}}
+class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTextures(this);makeTextures2(this);makeTextures3(this);makeTexturesKasse(this);makeTextures4(this);makeTextures5(this);makeTextures6(this);
+  // Test-Abkürzung: index.html?kapitel=1…4 (oder =kasse, =hausaufgaben) springt direkt in die Szene
+  const k=new URLSearchParams(location.search).get('kapitel'),ziel={1:'level',2:'sek',3:'becker',4:'pause',kasse:'kasse',hausaufgaben:'beckertop'}[k];
+  if(ziel){this.registry.set('score',0);this.registry.set('parts',{});this.scene.start(ziel)}else this.scene.start('title')}}
 
 class Title extends Phaser.Scene{
   constructor(){super('title')}

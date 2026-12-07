@@ -120,7 +120,7 @@ class Pause extends Phaser.Scene{
     S.items=[{k:'boerek',x:44*PT+8,y:12*PT+8},{k:'durst',x:9*PT+8,y:17*PT+8},{k:'durst',x:34*PT+8,y:17*PT+8}].map(o=>{o.spr=S.add.image(o.x,o.y,o.k).setDepth(4);S.tweens.add({targets:o.spr,y:o.y-2,duration:500,yoyo:true,repeat:-1});return o});
     S.cones=S.add.graphics().setDepth(6);
     S.guards=PGUARDS.map((path,i)=>{const[c,r]=path[0];const g={path,wi:1,x:c*PT+8,y:r*PT+8,ang:0,wait:0,spr:S.add.image(c*PT+8,r*PT+8,'guard').setDepth(8),q:S.add.text(0,0,'',{fontFamily:F,fontSize:'6px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:1}}).setOrigin(.5,1).setDepth(20).setVisible(false)};return g});
-    S.p={x:PSTART.c*PT+8,y:PSTART.r*PT+8,spr:S.add.image(0,0,'topP').setDepth(9)};
+    S.p={x:PSTART.c*PT+8,y:PSTART.r*PT+8,spr:S.add.image(PSTART.c*PT+8,PSTART.r*PT+8,'topP').setDepth(9)};
     S.phoneSpr=S.add.image(0,0,'phoneI').setDepth(12).setVisible(false);
     S.cameras.main.setBounds(0,0,PW*PT,PH4*PT);S.cameras.main.startFollow(S.p.spr,true,.15,.15);
     const T=(x,y,s,sz=7,col='#fff')=>S.add.text(x,y,s,{fontFamily:F,fontSize:sz+'px',color:col}).setScrollFactor(0).setDepth(50);
