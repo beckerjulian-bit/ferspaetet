@@ -61,7 +61,7 @@ class Becker extends Phaser.Scene{
     const oneRect=(x,y,w)=>{const r=S.add.rectangle(x+w/2,y+2,w,4);r.setVisible(false);S.oneway.add(r);r.body.checkCollision.down=false;r.body.checkCollision.left=false;r.body.checkCollision.right=false};
     for(const x of[86,166,236]){S.add.image(x,GROUND,'tisch').setOrigin(0,1);oneRect(x,GROUND-16,40);S.add.image(x+4,GROUND,'stuhl').setOrigin(0,1);S.add.image(x+22,GROUND,'stuhl').setOrigin(0,1)}
     oneRect(94,110,196);
-    S.myDesk=S.add.text(106,GROUND-30,'DEIN PLATZ',{fontFamily:F,fontSize:'5px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:1,y:1}}).setOrigin(.5,1).setDepth(6).setVisible(false);
+    S.myDesk=S.add.text(106,GROUND-30,'DEIN PLATZ',{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:1,y:1}}).setOrigin(.5,1).setDepth(6).setVisible(false);
     S.add.image(300,GROUND,'pult').setOrigin(0,1);
     S.p=S.physics.add.sprite(36,GROUND-10,'p_idle').setOrigin(.5,1).setDepth(10);S.p.body.setSize(8,19).setOffset(3,2);S.p.setCollideWorldBounds(true);
     S.physics.world.setBounds(0,-100,GW,GH+200);S.physics.add.collider(S.p,S.solids);S.physics.add.collider(S.p,S.oneway);
@@ -81,7 +81,7 @@ class Becker extends Phaser.Scene{
     S.tMsg=T(GW/2,62,'',8,'#ffd23f').setOrigin(.5).setStroke('#1d1a17',4);
     S.tBars=T(GW/2,26,'',6).setOrigin(.5,0).setVisible(false);
     S.pauseT=T(GW/2,GH/2,'PAUSE\n\nTIPPEN ZUM WEITERSPIELEN',8).setOrigin(.5).setAlign('center').setBackgroundColor('#1d1a17').setPadding(10,10).setVisible(false).setDepth(80);
-    S.bubbleB=S.add.text(0,0,'',{fontFamily:F,fontSize:'6px',color:'#1d1a17',backgroundColor:'#fff',padding:{x:3,y:3},wordWrap:{width:150},align:'center'}).setOrigin(.5,1).setDepth(40).setVisible(false);
+    S.bubbleB=S.add.text(0,0,'',{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#fff',padding:{x:3,y:3},wordWrap:{width:150},align:'center'}).setOrigin(.5,1).setDepth(40).setVisible(false);
     S.makeInput();
     S.events.once('shutdown',()=>clearInterval(songTimer));
     const late=Math.max(1,Math.ceil((S.gsec-600)/60));
@@ -94,14 +94,14 @@ class Becker extends Phaser.Scene{
     if(n===1)S.t1=20;if(n===2){S.conv=0;S.call=0}if(n===3){S.hw=0;S.check=0;S.spawnT=0}
     play('becker');
   }
-  say(s,ms=1400){const S=this;S.bubbleB.setText(s).setPosition(S.b.x,S.b.y-64).setVisible(true);if(S.sayEv)S.sayEv.remove();S.sayEv=S.time.delayedCall(ms,()=>S.bubbleB.setVisible(false))}
+  say(s,ms=1400){const S=this;S.bubbleB.setText(s);S.bubbleB.setPosition(Math.round(Phaser.Math.Clamp(S.b.x,S.bubbleB.width/2+2,GW-S.bubbleB.width/2-2)),Math.round(S.b.y-64)).setVisible(true);if(S.sayEv)S.sayEv.remove();S.sayEv=S.time.delayedCall(ms,()=>S.bubbleB.setVisible(false))}
   spark(x,y,col=0xffd23f){for(let i=0;i<5;i++){const r=this.add.rectangle(x,y,2,2,col).setDepth(15);this.tweens.add({targets:r,x:x+Phaser.Math.Between(-12,12),y:y+Phaser.Math.Between(-12,6),alpha:0,duration:350,onComplete:()=>r.destroy()})}}
   spruch(fast,lane){const S=this,LANES=[GROUND-7,GROUND-31,132,98];if(lane==null)lane=Phaser.Utils.Array.GetRandom([0,0,1,1,2,3]);const hgt=LANES[lane],st=S.stage;
     const warn=S.add.text(GW-6,hgt,'!',{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:1}}).setOrigin(1,.5).setDepth(13);
     S.tweens.add({targets:warn,alpha:.2,duration:150,yoyo:true,repeat:3});snd(1200,.05,'square',.03);
     const pick=Phaser.Utils.Array.GetRandom(BECKER_SPRUECHE);S.say(pick[0],1500);
     S.time.delayedCall(800,()=>{warn.destroy();if(!S.fight||S.stage!==st)return;const txt=pick[1];
-      const t=S.add.text(S.b.x-30,hgt,txt,{fontFamily:F,fontSize:'6px',color:'#1d1a17',backgroundColor:'#fff',padding:{x:2,y:2}}).setOrigin(1,.5).setDepth(12);
+      const t=S.add.text(S.b.x-30,hgt,txt,{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#fff',padding:{x:2,y:2}}).setOrigin(1,.5).setDepth(12);
       t.vx=-(55+Math.random()*15+(fast||0));t.lane=lane;S.bubbles.push(t);snd(300,.12,'square',.04,-80)})}
   hitB(pl){
     const S=this;if(!S.fight||!pl.active)return;S.spark(pl.x,pl.y,0xffffff);pl.destroy();if(S.stage!==2)return;
@@ -126,7 +126,7 @@ class Becker extends Phaser.Scene{
   spawnWord(){
     const S=this,ok=Math.random()<.6,w=ok?Phaser.Utils.Array.GetRandom(KONJ_OK):Phaser.Utils.Array.GetRandom(KONJ_BAD);
     const x=40+Math.random()*250,y=GROUND-14-Math.random()*70;
-    const t=S.add.text(x,y,w,{fontFamily:F,fontSize:'6px',color:'#f4f4f4',backgroundColor:'#2f5a48',padding:{x:2,y:2}}).setOrigin(.5).setDepth(11);t.ok=ok;t.life=6;t.by=y;t.ph=Math.random()*6;t.vx=(Math.random()-.5)*20;S.words.push(t);
+    const t=S.add.text(x,y,w,{fontFamily:F,fontSize:'8px',color:'#f4f4f4',backgroundColor:'#2f5a48',padding:{x:2,y:2}}).setOrigin(.5).setDepth(11);t.ok=ok;t.life=6;t.by=y;t.ph=Math.random()*6;t.vx=(Math.random()-.5)*20;S.words.push(t);
   }
   update(time,dms){
     const S=this,dt=Math.min(dms,40)/1000,inp=S.readInput();S.drawHud(time);
@@ -167,7 +167,7 @@ class Becker extends Phaser.Scene{
           else{S.wrong++;S.check=Math.min(99,S.check+10);S.msg(w.text.toUpperCase()+'? INDIKATIV!',900);S.say('Indikativ? Ich hör wohl nicht richtig!',1000);snd(160,.2,'sawtooth',.06,-60);S.cameras.main.shake(100,.006)}
           w.destroy();continue}
         if(w.life<=0){S.words.splice(S.words.indexOf(w),1);w.destroy()}}}
-    for(const t of S.bubbles.slice()){t.x+=t.vx*dt;const tb=t.getBounds();
+    for(const t of S.bubbles.slice()){t.x+=t.vx*dt;const tb=Phaser.Geom.Rectangle.Inflate(t.getBounds(),-3,-1);
       if(S.inv<=0&&Phaser.Geom.Intersects.RectangleToRectangle(pr,tb)){S.hurt();t.setBackgroundColor('#ff6b5e');S.bubbles.splice(S.bubbles.indexOf(t),1);S.tweens.add({targets:t,alpha:0,y:t.y-10,duration:400,onComplete:()=>t.destroy()});continue}
       if(tb.right<0){t.destroy();S.bubbles.splice(S.bubbles.indexOf(t),1)}}
     for(const s of S.shots.getChildren())if(s.shadow&&s.y>GROUND-4){s.shadow.destroy();s.shadow=null}

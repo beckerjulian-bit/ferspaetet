@@ -79,12 +79,12 @@ class Mathe extends Phaser.Scene{
     const k4=S.registry.get('k4')||{parts:0};S.jokers=Math.max(0,Math.min(PSPOTS.length,k4.parts|0));
     S.tasks=mathePick(MATHE_N);S.ti=-1;S.right=0;S.wrong=0;S.used=0;S.caughtN=0;S.taskPts=0;S.cd=0;S.prevA=false;S.prevB=false;S.prog=0;S.locked=true;S.gsec=MATHE_START;
     S.add.image(0,0,'matheraum').setOrigin(0);
-    S.tQ=S.add.text(GW/2,44,'',{fontFamily:F,fontSize:'7px',color:'#f4f4f4',align:'center',lineSpacing:4,wordWrap:{width:244}}).setOrigin(.5).setDepth(5);
-    S.tTopic=S.add.text(320,20,'',{fontFamily:F,fontSize:'5px',color:'#ffd23f'}).setOrigin(1,0).setDepth(5);
+    S.tQ=S.add.text(GW/2,45,'',{fontFamily:F,fontSize:'8px',color:'#f4f4f4',align:'center',lineSpacing:4,wordWrap:{width:244}}).setOrigin(.5).setDepth(5);
+    S.tTopic=S.add.text(320,20,'',{fontFamily:F,fontSize:'8px',color:'#ffd23f'}).setOrigin(1,0).setDepth(5);
     S.bubbles=[];S.shots=[];S.cone=S.add.graphics().setDepth(7);
     S.au={x:300,dir:-1,state:'walk',tx:120,t:0,nd:-1,spr:S.add.image(300,198,'aufs1').setOrigin(.5,1).setDepth(8),
       warn:S.add.text(0,0,'!',{fontFamily:F,fontSize:'10px',color:'#ffd23f',stroke:'#1d1a17',strokeThickness:3}).setOrigin(.5,1).setDepth(20).setVisible(false),
-      say:S.add.text(0,0,'',{fontFamily:F,fontSize:'6px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:2}}).setOrigin(.5,1).setDepth(20).setVisible(false)};
+      say:S.add.text(0,0,'',{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:2}}).setOrigin(.5,1).setDepth(20).setVisible(false)};
     S.pl={x:GW/2,spr:S.add.image(GW/2,208,'p_idle').setOrigin(.5,1).setDepth(10)};
     S.paper=S.add.image(0,0,'spickI').setScale(2).setDepth(12).setVisible(false);
     // Anzeige oben
@@ -113,7 +113,7 @@ class Mathe extends Phaser.Scene{
     S.ti++;if(S.ti>=S.tasks.length){S.endExam();return}
     const t=S.tasks[S.ti];S.tQ.setText(t.q);S.tTopic.setText(t.t);S.prog=0;S.dur=Math.max(8,12-S.ti*.35);S.tries=0;S.jokerOn=false;S.locked=false;
     const opts=Phaser.Utils.Array.Shuffle([{s:t.a,ok:true},...t.f.map(s=>({s,ok:false}))]);
-    S.bubbles=opts.map((o,i)=>{const tx=S.add.text(0,0,o.s,{fontFamily:F,fontSize:'7px',color:'#1d1a17'}).setOrigin(.5);const w=Math.max(40,tx.width+12),g=S.add.graphics();
+    S.bubbles=opts.map((o,i)=>{const tx=S.add.text(0,0,o.s,{fontFamily:F,fontSize:'8px',color:'#1d1a17'}).setOrigin(.5);const w=Math.max(40,tx.width+12),g=S.add.graphics();
       const b={...o,x:MATHE_LANES[i],y:76,w,g,tx,alive:true,c:S.add.container(MATHE_LANES[i],76,[g,tx]).setDepth(6)};S.bubbleDraw(b,0xffffff,0x1d1a17);return b});
     snd(523,.08,'square',.04);snd(659,.08,'square',.04,0,.08);
   }
@@ -142,7 +142,7 @@ class Mathe extends Phaser.Scene{
     if(a.state==='walk'){const d=a.tx-a.x;if(Math.abs(d)<2){if(Math.random()<.35){a.state='read';a.t=2.5+Math.random()*1.5}else{a.state='stand';a.t=.9+Math.random()*.9}}else a.x+=Math.sign(d)*Math.min(Math.abs(d),30*dt)}
     else if(a.t<=0){if(a.state==='warn'){a.dir=a.nd;a.state='walk'}else plan()}
     a.spr.setPosition(Math.round(a.x),198).setFlipX(a.dir<0).setTexture(a.state==='read'?'aufsR':(a.state==='walk'&&Math.floor(S.time.now/220)%2?'aufs2':'aufs1'));
-    a.warn.setVisible(a.state==='warn'&&Math.floor(S.time.now/120)%2===0).setPosition(a.x,172);a.say.setPosition(a.x,170);
+    a.warn.setVisible(a.state==='warn'&&Math.floor(S.time.now/120)%2===0).setPosition(a.x,172);a.say.setPosition(Math.round(Phaser.Math.Clamp(a.x,a.say.width/2+2,GW-a.say.width/2-2)),170);
   }
   drawCone(){
     const S=this,a=S.au,g=S.cone;g.clear();if(a.state==='read'||!S.running)return;
