@@ -1,4 +1,4 @@
-// Zu spät! – Zwischenspiel: Kiosk-Dienst (Verkauf)
+// FERspätet! – Zwischenspiel: Kiosk-Dienst (Verkauf)
 // Szene `Kiosk` (11:30 bis Gong 11:40). Man steht hinter der Theke des Schulkiosks. Kinder bestellen, man tippt die
 // Produkte an (KASSIEREN), das Kind bezahlt, das Geld kommt in die Kassenlade. Dann legt man das Rückgeld aus der Lade
 // auf den Teller (GEBEN). Die Lade hat nur begrenzt Münzen und Scheine; jedes Rückgeld ist lösbar (geprüft beim Erzeugen).
@@ -6,7 +6,6 @@
 // und zahlt mit einem 10-€-Schein. Keine erwachsene Person im Kiosk.
 
 // ================= ZWISCHENSPIEL: KIOSK-DIENST =================
-SONGS.kiosk={ms:130,mel:[659,0,784,659,0,523,0,587,659,0,587,0,523,0,0,0,698,0,784,698,0,659,0,587,523,0,587,0,659,0,0,0],bas:[131,131,110,110,147,147,98,98]};
 const KI_START=13200,KI_END=13800,KI_SPEED=2.5;  // 11:30 bis Gong 11:40, Uhr im Zeitraffer (etwa 4 Minuten Spielzeit)
 const KI_DEN=[10,20,50,100,200,500,1000];        // Cent: 10 ct, 20 ct, 50 ct, 1 €, 2 €, 5 €, 10 €
 const KI_DRAWER0=[10,8,4,4,2,1,0];                // Anfangsbestand der Kassenlade
@@ -135,9 +134,9 @@ class Kiosk extends Phaser.Scene{
       if(e.code==='Backspace'){if(S.state==='change')S.takeBack();else if(S.state==='order')S.removeProd();return}
       if(e.code==='Enter')S.button()});
     S.events.once('shutdown',()=>clearInterval(songTimer));
-    play('office');S.refresh();
+    play('kiosk');S.refresh();
     S.startDialog([['','ZWISCHENSPIEL: KIOSK-DIENST'],['','11:30 Uhr. Durch die Glastür am Ende vom Laubengang, Schürze an. Draußen wartet schon die Schlange.'],
-      ['KOLLEGIN','Da bist du ja! Ich räum nach, du machst die Kasse.'],
+      ['KOLLEGIN','Da bist du ja! Endlich! Ich räum nach, du machst die Kasse.'],
       ['KOLLEGIN','Tipp an, was bestellt wird, dann KASSIEREN. Antippen auf der Theke nimmt ein Produkt wieder weg.'],
       ['KOLLEGIN','Dann das Rückgeld aus der Kassenlade auf den Teller legen und GEBEN. Antippen auf dem Teller legt das letzte Stück zurück.'],
       ['KOLLEGIN','Am Anfang sag ich dir noch, wie viel zurück muss. Danach rechnest du selbst!'],
@@ -166,8 +165,8 @@ class Kiosk extends Phaser.Scene{
     const S=this,big=[[0,0,0,1,1,3,3,4],[0,0,0,1,1,3,3],[0,0,1,1,2,3,4],[0,0,0,0,1,1,1]],ten=KI_DEN.indexOf(1000);
     for(const items of Phaser.Utils.Array.Shuffle(big.slice())){const total=items.reduce((t,i)=>t+KI_PROD[i].p,0),cnt=S.drawer.slice();cnt[ten]++;
       if(kiMin(1000-total,cnt)<Infinity)return{lvl:1,items,total,pay:[ten],becker:true,say:'Ist für die Lehrerkonferenz gleich. Hier, zehn Euro.',
-        order:kiOrderText(items,'Ah, der Kiosk-Dienst! Wenigstens hier bist du pünktlich.')}}
-    return{lvl:1,items:[0],total:80,pay:[3],becker:true,say:'Hier, ein Euro.',order:'Ah, der Kiosk-Dienst! Wenigstens hier bist du pünktlich. Einen Schokoriegel, bitte!'};
+        order:kiOrderText(items,'Ah, du bist das! Wenigstens hier bist du pünktlich.')}}
+    return{lvl:1,items:[0],total:80,pay:[3],becker:true,say:'Hier, ein Euro.',order:'Ah, du bist das! Wenigstens hier bist du pünktlich. Einen Schokoriegel, bitte!'};
   }
   tap(x,y){
     const S=this;
@@ -230,8 +229,8 @@ class Kiosk extends Phaser.Scene{
   endKiosk(){
     const S=this;S.state='end';S.gsec=KI_END;play(null);S.hideSay();S.info.setVisible(false);snd(660,.6,'triangle',.06);snd(523,.8,'triangle',.06,0,.5);
     S.startDialog([['','GONG! 11:40 Uhr.'],['KOLLEGIN',`Puh! ${S.served} Leute bedient. Ich mach den Rest, ab in die Turnhalle!`],['DU','Sport. Jetzt. Na super.']],()=>{
-      const pts=S.pts;addScore(S,'kiosk',pts);S.registry.set('kk',{served:S.served});
-      S.scene.start('end',{ch:'kiosk',pts,arrival:KI_END,served:S.served,errProd:S.errProd,errMoney:S.errMoney,perfect:S.perfect,becker:S.beckerServed})});
+      const pts=S.pts;addScore(S,'kiosk',pts);S.registry.set('kk',{served:S.served});const run=S.registry.get('p2')||null;S.registry.remove('p2');
+      S.scene.start('end',{ch:'kiosk',run,pts:pts+(run?run.pts:0),arrival:KI_END,served:S.served,errProd:S.errProd,errMoney:S.errMoney,perfect:S.perfect,becker:S.beckerServed})});
   }
   update(time,dms){
     const S=this,dt=Math.min(dms,40)/1000;S.drawHud();

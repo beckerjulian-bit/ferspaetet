@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FERspätet! – Jukebox</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#1d1a17;color:#f4f4f4;font-family:"Press Start 2P",monospace;font-size:12px;padding:20px}
+  h1{color:#ffd23f;font-size:18px;margin:0 0 6px}
+  p{color:#c9ced4;font-size:9px;line-height:1.7;max-width:640px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:16px}
+  button{font:inherit;font-size:10px;text-align:left;background:#2f4a7a;color:#fff;border:2px solid #f4f4f4;padding:12px;cursor:pointer;line-height:1.6}
+  button.on{background:#3fa66b}
+  button small{display:block;color:#c9ced4;font-size:8px;margin-top:6px}
+  #stop{background:#d9473b;margin-top:16px}
+</style>
+</head>
+<body>
+<h1>FERSPÄTET! – JUKEBOX</h1>
+<p>Alle Level-Themes zum Anhören. Antippen startet ein Theme in Dauerschleife, nochmal antippen oder STOPP beendet es.</p>
+<div class="grid" id="grid"></div>
+<button id="stop">■ STOPP</button>
+<script src="js/grundlagen.js"></script>
+<script src="js/musik.js"></script>
+<script>
+const LISTE=[['titel','Titelbild'],['street','Kapitel 1: Wilhelmstraße'],['boss','Kapitel 1: Bosskampf'],['kasse','Geheimlevel: Lidl-Kasse'],
+  ['sekretariat','Kapitel 2: Sekretariat (Warteschleife)'],['becker','Kapitel 3: Herr Becker'],['hausaufgaben','Kapitel 3: Hausaufgabenkontrolle'],
+  ['klo','Zwischenspiel: Toilettenschlüssel'],['pause','Kapitel 4: Die Pause (Schleichen)'],['mathe','Kapitel 5: Mathearbeit'],['englisch','Kapitel 6: Englisch'],
+  ['lauf','Zwischenspiel: Lauf zum Kiosk'],['kiosk','Zwischenspiel: Kiosk-Dienst'],['sport','Kapitel 7: Sport'],['info','Kapitel 8: Informatik'],
+  ['schulleitung','Finale: Büro der Schulleitung'],['finale','Finale: Der ganze Tag in 60 Sekunden'],['cut','Zwischensequenzen']];
+const grid=document.getElementById('grid'),btns={};
+for(const[k,name]of LISTE){const b=document.createElement('button');const s=SONGS[k];
+  b.innerHTML=name+'<small>'+k+' · '+Math.round(60000/(2*s.ms))+' BPM · '+s.chords+'</small>';
+  b.onclick=()=>{unlock();if(mus.name===k&&mus.timer){play(null);upd();return}play(k);upd()};grid.appendChild(b);btns[k]=b}
+function upd(){for(const k in btns)btns[k].classList.toggle('on',mus.name===k&&!!mus.timer)}
+document.getElementById('stop').onclick=()=>{play(null);upd()};
+</script>
+</body>
+</html>

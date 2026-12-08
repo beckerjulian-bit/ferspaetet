@@ -1,8 +1,7 @@
-// Zu spät! – Kapitel 2: Sekretariat
+// FERspätet! – Kapitel 2: Sekretariat
 // Szene `Sek` (Flur + Dialogspiel).
 
 // ================= KAPITEL 2: SEKRETARIAT =================
-SONGS.office={ms:190,mel:[392,0,523,0,494,0,440,0,392,0,330,0,349,392,0,0,392,0,523,0,587,0,659,0,587,0,523,0,494,0,0,0],bas:[98,98,131,131,110,110,147,147]};
 function makeTextures2(sc){
   const sec=(mouth,brow)=>['......hhhhhh........','.....hhhhhhhh.......','....hhhhhhhhhh......',brow||'....hhssssssshh.....','....hsgggsgggsh.....','....hsgwgsgwgsh.....','....hsgggsgggsh.....','....hhssssssshh.....',...mouth,'......sssssss.......','....ccccwwwcccc.....','...ccccccwcccccc....','..ccccccccccccccc...','..cccccccccccccccc..','..ccCcccccccccCccc..','..ccCcccccccccCccc..','..ccCcccccccccCccc..','..ccCcccccccccCccc..'];
   const SP={h:'#7a4a2a',s:'#f2c6a0',g:'#1d1a17',w:'#fff',k:'#1d1a17',c:'#d77fa1',C:'#b05f82',r:'#c0392b'};
@@ -10,8 +9,22 @@ function makeTextures2(sc){
   pix(sc,'sec_h',sec(['....hhskssskshh.....','.....hsskkkssh......']),SP);
   pix(sc,'sec_a',sec(['....hhsssssssshh....','.....hsskkkssh......'],'....hhkksskkhhh.....'),SP);
   // Flur
-  canv(sc,'flur',192,GROUND,c=>{c.fillStyle='#efe6cf';c.fillRect(0,0,192,GROUND);c.fillStyle='#d9d2bd';c.fillRect(0,0,192,14);c.fillStyle='#fffbe0';c.fillRect(70,6,52,4);c.fillStyle='#7fa38a';c.fillRect(0,154,192,30);c.fillStyle='#5f8a6e';c.fillRect(0,154,192,2);c.fillStyle='#c9bfa6';for(let x=0;x<192;x+=48)c.fillRect(x,14,1,110)});
-  canv(sc,'tuer',34,60,c=>{c.fillStyle='#e8e2d6';c.fillRect(0,0,34,60);c.fillStyle='#8a5a3a';c.fillRect(3,3,28,57);c.fillStyle='#6b4528';c.fillRect(3,3,28,2);c.fillStyle='#9fc6e8';c.fillRect(20,8,7,15);c.fillStyle='#ffd23f';c.fillRect(5,32,4,2)});
+  // Flur vor dem Sekretariat (nach Fotos): cremefarbene Wände, runde Deckenleuchten, dunkle Türen mit gelber Zarge,
+  // orange Raumschilder, gelbe Türschilder, Bilder: Friedrich Ebert im Goldrahmen, Gründungsurkunde, Kunst der Klassen
+  canv(sc,'flur',192,GROUND,c=>{c.fillStyle='#f4ecd6';c.fillRect(0,0,192,GROUND);c.fillStyle='#fbf6e8';c.fillRect(0,0,192,16);c.fillStyle='#e6dcc0';c.fillRect(0,16,192,2);
+    for(const x of[48,144]){c.fillStyle='rgba(255,250,220,.55)';c.beginPath();c.ellipse(x,10,26,9,0,0,7);c.fill();c.fillStyle='#fffdf2';c.beginPath();c.ellipse(x,8,14,4,0,0,7);c.fill();c.fillStyle='#e8e2d0';c.fillRect(x-14,8,28,1)}
+    c.fillStyle='#ece2c6';c.fillRect(0,174,192,10);c.fillStyle='#d8ccae';c.fillRect(0,174,192,1)});
+  canv(sc,'tuer',36,66,c=>{c.fillStyle='#e8b820';c.fillRect(0,0,36,66);c.fillStyle='#c99a10';c.fillRect(0,0,36,2);c.fillStyle='#3a3430';c.fillRect(4,4,28,62);c.fillStyle='#4a423c';c.fillRect(4,4,2,62);c.fillStyle='#c9ced4';c.fillRect(26,34,5,2);c.fillRect(27,36,2,3)});
+  canv(sc,'fl_banner',12,46,c=>{c.fillStyle='#f0a050';c.fillRect(0,0,12,46);c.fillStyle='#fff';c.beginPath();c.arc(6,6,4,0,7);c.fill();mt(c,'A',5,4,'#f0a050');c.fillRect(1,11,10,1);c.fillStyle='#fff';c.fillRect(5,30,2,2);c.fillRect(4,32,4,5);c.fillRect(5,37,1,3);c.fillRect(6,37,1,3)});
+  canv(sc,'fl_schild',16,14,c=>{c.fillStyle='#b8b2a4';c.fillRect(0,0,16,14);c.fillStyle='#f2c430';c.fillRect(1,1,14,12);c.fillStyle='#7a5a10';c.fillRect(4,4,8,1);c.fillRect(3,8,10,1)});
+  canv(sc,'fl_ebert',30,40,c=>{c.fillStyle='#1d1a17';c.fillRect(0,0,30,40);c.fillStyle='#c9a240';c.fillRect(1,1,28,38);c.fillStyle='#e8cf78';for(let x=2;x<28;x+=3)c.fillRect(x,2,1,1);c.fillStyle='#efe8d8';c.fillRect(4,4,22,32);
+    c.fillStyle='#8a8a86';c.fillRect(7,7,16,26);c.fillStyle='#6a6a66';c.fillRect(7,26,16,7);c.fillStyle='#2e2e2c';c.fillRect(9,25,12,8);c.fillStyle='#d8d6d0';c.fillRect(13,25,4,4);
+    c.fillStyle='#c8c4bc';c.fillRect(11,12,8,9);c.fillStyle='#4a4846';c.fillRect(10,10,10,3);c.fillRect(11,18,8,5);c.fillRect(12,23,6,2);c.fillStyle='#2e2e2c';c.fillRect(12,15,2,1);c.fillRect(16,15,2,1);c.fillStyle='#c8c4bc';c.fillRect(13,19,4,1)});
+  canv(sc,'fl_text',26,36,c=>{c.fillStyle='#d8d4cc';c.fillRect(0,0,26,36);c.fillStyle='#fff';c.fillRect(1,1,24,34);c.fillStyle='#b0aca4';for(let y=7;y<30;y+=3)c.fillRect(5,y,16-(y%2)*4,1);c.fillStyle='#8a867e';c.fillRect(6,4,14,1)});
+  canv(sc,'fl_urkunde',30,46,c=>{c.fillStyle='#d8d4cc';c.fillRect(0,0,30,46);c.fillStyle='#f0dcae';c.fillRect(2,2,26,38);c.fillStyle='#6a4a2a';c.fillRect(6,4,18,2);
+    for(let y=9;y<36;y+=4){c.fillStyle='#b8302a';c.fillRect(4,y,2,3);c.fillStyle='#8a6a4a';c.fillRect(7,y,18,1);c.fillRect(7,y+2,15,1)}
+    c.fillStyle='#b8302a';c.fillRect(20,38,4,8);c.fillStyle='#d9a020';c.beginPath();c.arc(22,38,3,0,7);c.fill()});
+  canv(sc,'fl_kunst',28,34,c=>{c.fillStyle='#6e737a';c.fillRect(0,0,28,34);c.fillStyle='#fff';c.fillRect(2,2,24,30);const r=rng(11),cs=['#f2c430','#3fa66b','#2f6fd6','#d9473b','#8a4fbf','#9fe0ff'];for(let i=0;i<14;i++){c.fillStyle=cs[i%6];c.fillRect(4+Math.floor(r()*18),4+Math.floor(r()*22),4,4)}});
   canv(sc,'sektuer',48,72,c=>{c.fillStyle='#1d1a17';c.fillRect(0,0,48,10);mt(c,'SEKRETARIAT',2,3,'#ffd23f');c.fillStyle='#e8e2d6';c.fillRect(4,12,40,60);c.fillStyle='#f4f4f4';c.fillRect(7,15,34,57);c.fillStyle='#bfdcef';c.fillRect(10,18,28,24);c.fillStyle='#f4f4f4';c.fillRect(23,18,2,24);c.fillStyle='#9aa3ad';c.fillRect(34,44,3,10);c.fillStyle='#fff';c.fillRect(10,46,20,10);mt(c,'BITTE',11,47,'#d9473b');c.fillStyle='#ffd23f';c.fillRect(10,58,20,4)});
   canv(sc,'pinnwand',56,36,c=>{c.fillStyle='#8a5a3a';c.fillRect(0,0,56,36);c.fillStyle='#c49a6c';c.fillRect(2,2,52,32);const r=rng(8),cs=['#fff','#ffd23f','#9fe0ff','#ffb3c7'];for(let i=0;i<9;i++){c.fillStyle=cs[i%4];c.fillRect(4+Math.floor(r()*40),4+Math.floor(r()*20),10,10);c.fillStyle='#d9473b';c.fillRect(8+Math.floor(r()*40),5+Math.floor(r()*20),2,2)}});
   canv(sc,'handyverbot',30,30,c=>{c.fillStyle='#fff';c.fillRect(0,0,30,30);c.fillStyle='#1d1a17';c.fillRect(11,6,8,16);c.fillStyle='#9fc6e8';c.fillRect(12,8,6,11);c.strokeStyle='#e33';c.lineWidth=2;c.beginPath();c.arc(15,14,11,0,7);c.stroke();c.beginPath();c.moveTo(7,6);c.lineTo(23,22);c.stroke();mt(c,'NEIN!',5,24,'#e33')});
@@ -36,12 +49,13 @@ function makeTextures2(sc){
 }
 
 function makeTextures3(sc){
-  canv(sc,'hoerer',8,16,c=>{c.fillStyle='#1d1a17';c.fillRect(2,0,5,4);c.fillRect(3,3,2,10);c.fillRect(2,12,5,4)});
+  // Schnurloses Mobilteil (kein Headset!), mit Hand, wird ans Ohr gehalten
+  pix(sc,'hoerer',['.kkkk.','kgkgkk','kkkkkk','kddddk','kddddk','kkkkkk','klklkk','kkkkkk','sklkls','ssssss','.ssss.'],{k:'#2a2f38',g:'#5a6070',d:'#9fe0a0',l:'#8a929c',s:'#f2c6a0'});
   canv(sc,'planer',220,120,c=>{c.fillStyle='#1f4fa0';c.fillRect(0,0,220,120);c.fillStyle='#fffbe8';c.fillRect(6,6,102,108);c.fillRect(112,6,102,108);c.fillStyle='#d9d2bd';c.fillRect(108,6,4,108);
     mt(c,'STUNDENPLAN',14,12,'#1d1a17');c.fillStyle='#9fc6e8';for(let r=0;r<7;r++)c.fillRect(12,24+r*12,90,1);for(let k=0;k<6;k++)c.fillRect(12+k*18,24,1,72);mt(c,'MO DI MI DO FR',20,26,'#9aa3ad');
     c.fillStyle='#d9473b';c.beginPath();c.arc(70,66,8,0,7);c.fill();c.fillStyle='#fffbe8';c.beginPath();c.arc(70,66,6,0,7);c.fill();c.fillStyle='#d9473b';c.fillRect(66,63,2,2);c.fillRect(72,63,2,2);c.fillRect(66,69,8,1);
     mt(c,'GEFLÜGELROLLE!!!',118,16,'#d9473b');c.fillStyle='#2f6fd6';c.fillRect(140,40,6,30);c.beginPath();c.moveTo(136,40);c.lineTo(143,26);c.lineTo(150,40);c.fill();c.fillStyle='#f28c28';c.fillRect(140,70,6,6);
-    mt(c,'TODO:',160,44,'#1d1a17');mt(c,'- PLANER',160,52,'#1d1a17');mt(c,'  PFLEGEN',160,60,'#1d1a17');mt(c,'  (IRGENDWANN)',160,68,'#9aa3ad');c.fillStyle='#ffd23f';c.fillRect(120,96,40,10);mt(c,'NIX DA',126,98,'#1d1a17')});
+    mt(c,'TODO:',158,44,'#1d1a17');mt(c,'- PLANER',158,52,'#1d1a17');mt(c,'  PFLEGEN',158,60,'#1d1a17');mt(c,'(IRGENDWANN)',158,68,'#9aa3ad');c.fillStyle='#ffd23f';c.fillRect(120,96,40,10);mt(c,'NIX DA',126,98,'#1d1a17')});
 }
 
 // ---------- Kapitel 2: feste Szenenfolge ----------
@@ -63,17 +77,23 @@ class Sek extends Phaser.Scene{
     S.gsec=S.skipFlur&&S.registry.get('k2t')?S.registry.get('k2t'):Math.max(k1.time||k1.arrival,660);S.hasRoll=!!k1.roll;S.phase='flur';S.dialog=null;S.paused=false;S.dbox=null;S.typeEv=null;S.face=1;S.coyote=0;S.jbuf=0;S.prevJump=false;S.runT=0;S.polite=0;S.patience=100;S.tries=0;S.good=0;S.answered=0;S.lbl=null;S.ui=[];window.__zsPaused=false;
     const W2=900;S.W2=W2;
     for(let x=0;x<W2;x+=192)S.add.image(x,0,'flur').setOrigin(0);
-    const rooms=['101','102','103'];[60,300,520].forEach((x,i)=>{S.add.image(x,GROUND,'tuer').setOrigin(0,1);S.add.text(x+17,GROUND-70,rooms[i],{fontFamily:F,fontSize:'6px',color:'#1d1a17',backgroundColor:'#fff',padding:{x:2,y:1}}).setOrigin(.5,0)});
-    S.add.image(150,96,'pinnwand').setOrigin(0);S.add.image(236,90,'handyverbot').setOrigin(0);S.add.text(251,124,'HANDYS AUS!',{fontFamily:F,fontSize:'5px',color:'#e33'}).setOrigin(.5,0);
-    S.add.image(380,104,'schaukasten').setOrigin(0);S.add.image(470,140,'feuerl').setOrigin(0);S.add.image(620,96,'pinnwand').setOrigin(0);
+    // Türen mit gelber Zarge, orangem Raumbanner und gelbem Türschild (A-Trakt, Erdgeschoss)
+    [[60,'004'],[300,'006'],[520,'007']].forEach(([x,n])=>{S.add.image(x,GROUND,'tuer').setOrigin(0,1);S.add.image(x-13,GROUND-14,'fl_banner').setOrigin(0,1);
+      S.add.text(x-7,GROUND-46,n,{fontFamily:F,fontSize:'5px',color:'#fff'}).setOrigin(.5,0);S.add.image(x+42,GROUND-60,'fl_schild').setOrigin(0,0)});
+    // Bilder an der Wand
+    S.add.image(132,96,'fl_kunst').setOrigin(0);S.add.image(174,100,'fl_kunst').setOrigin(0).setFlipX(true);
+    S.add.image(236,90,'handyverbot').setOrigin(0);S.add.text(251,124,'HANDYS AUS!',{fontFamily:F,fontSize:'5px',color:'#e33'}).setOrigin(.5,0);
+    S.add.image(372,92,'fl_text').setOrigin(0);S.add.image(408,88,'fl_ebert').setOrigin(0);S.add.image(448,86,'fl_urkunde').setOrigin(0);
+    S.add.text(423,132,'FRIEDRICH EBERT',{fontFamily:F,fontSize:'5px',color:'#7a6a4a'}).setOrigin(.5,0);
+    S.add.image(640,94,'fl_kunst').setOrigin(0);S.add.image(750,140,'feuerl').setOrigin(0);
     S.add.image(810,GROUND,'sektuer').setOrigin(0,1);
     S.add.tileSprite(0,GROUND,W2,32,'linoleum').setOrigin(0);
     S.solids=S.physics.add.staticGroup();
     const solid=(x,key)=>{const im=S.add.image(x,GROUND,key).setOrigin(0,1);const r=S.add.rectangle(x+im.width/2,GROUND-im.height/2+1,im.width-4,im.height-2);r.setVisible(false);S.solids.add(r)};
     const fl=S.add.rectangle(W2/2,GROUND+20,W2,40);fl.setVisible(false);S.solids.add(fl);
     solid(230,'eimer');solid(420,'rucksaecke');solid(690,'eimer');
-    S.WET=[[560,680]];S.add.tileSprite(560,GROUND-1,120,3,'wet').setOrigin(0);S.add.image(548,GROUND,'warnschild').setOrigin(0,1);
-    S.add.text(560,GROUND-46,'VORSICHT, FRISCH GEWISCHT',{fontFamily:F,fontSize:'5px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:2}}).setOrigin(0,1);
+    S.WET=[[560,680]];S.add.tileSprite(560,GROUND-1,120,3,'wet').setOrigin(0);S.add.image(562,GROUND,'warnschild').setOrigin(0,1);
+    S.add.text(582,GROUND-22,'VORSICHT, FRISCH GEWISCHT',{fontFamily:F,fontSize:'5px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:2}}).setOrigin(0,1);
     S.p=S.physics.add.sprite(30,GROUND-10,'p_idle').setOrigin(.5,1).setDepth(10).setScale(2);S.p.body.setSize(8,19).setOffset(3,2);S.p.setCollideWorldBounds(true);
     S.physics.world.setBounds(0,-100,W2,GH+200);S.physics.add.collider(S.p,S.solids);
     S.cameras.main.setBounds(0,0,W2,GH);S.cameras.main.startFollow(S.p,true,.12,.12);
@@ -86,7 +106,7 @@ class Sek extends Phaser.Scene{
     S.makeInput();
     S.events.once('shutdown',()=>clearInterval(songTimer));
     if(S.skipFlur){S.enterOffice(true);return}
-    play('office');
+    play('sekretariat');
     S.startDialog([['','KAPITEL 2: SEKRETARIAT'],['DU','Geschafft, ich bin drin! Aber wo hab ich eigentlich Unterricht?'],['DU','Handy darf ich nicht benutzen, also kein Untis. Bleibt nur eins: das Sekretariat.'],['','Das Sekretariat ist am Ende des Flurs. Dort gilt: höflich bleiben und nicht vorlaut werden!']]);
   }
   update(time,dms){
@@ -124,11 +144,11 @@ class Sek extends Phaser.Scene{
       S.room=S.add.container(0,0).setDepth(20).setScrollFactor(0);
       S.room.add(S.add.image(0,0,'sekbg').setOrigin(0));
       S.secS=S.add.image(268,114,'sec_n').setOrigin(.5,1).setScale(3);S.room.add(S.secS);
-      S.hoerer=S.add.image(244,72,'hoerer').setScale(2).setAngle(-10);S.room.add(S.hoerer);
+      S.hoerer=S.add.image(242,64,'hoerer').setOrigin(.5,0).setScale(2.5).setAngle(-8);S.room.add(S.hoerer);
       S.room.add(S.add.image(148,112,'tresen').setOrigin(0,0));S.room.add(S.add.image(148,84,'tischkram').setOrigin(0,0));
       S.keys1=['ONE','TWO','THREE'].map(k=>S.input.keyboard.addKey(k));
       if(!instant)S.cameras.main.fadeIn(300);
-      play('office');
+      play('sekretariat');
       S.startDialog([['','Die Sekretärin telefoniert gerade …']],()=>S.startCall());
     };
     if(instant)build();else{S.cameras.main.fadeOut(300);S.cameras.main.once('camerafadeoutcomplete',build)}

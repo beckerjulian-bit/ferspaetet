@@ -1,11 +1,10 @@
-// Zu spät! – Zwischenspiel: Der Toilettenschlüssel
+// FERspätet! – Zwischenspiel: Der Toilettenschlüssel
 // Szene `Klo` (Lauf-Level, Flur in Pseudo-3D, Figur von hinten). Nach Kapitel 3: In B121 nach dem Schlüssel fragen,
 // dann durch den B-Trakt zur Toilette am Ende (Zettel: „stark verdreckt“), durch die Glastür hinten rechts in den
 // C-Trakt bis zur Toilette gegenüber der Turnhalle. ◀ ▶ Spur wechseln, A springen (über Müll und nassen Boden),
 // B „DARF ICH MAL?“ (Leute gehen zur Seite). Zusammenstöße kosten Zeit und füllen das DRINGEND-Meter.
 
 // ================= ZWISCHENSPIEL: DER TOILETTENSCHLÜSSEL =================
-SONGS.klo={ms:115,mel:[659,0,784,0,880,784,659,0,587,0,659,0,523,0,0,0,659,0,784,0,988,880,784,0,880,0,784,0,659,0,587,0],bas:[165,165,131,131,147,147,196,196]};
 // Projektion: Welt-Einheiten, x quer (0 = Mitte), y Höhe, z Entfernung vor der Kamera
 // Tiefe der Sprites nach Entfernung: 10…60, also unter dem Dialogkasten (70)
 const KD=r=>10+50*(1-Math.max(0,Math.min(r,KL.FAR))/KL.FAR);
@@ -61,12 +60,16 @@ function makeTexturesKlo(sc){
   pix(sc,'km3',['.ggggggg..','gGgggggggk','.ggggggg..'],{g:'#3fa06a',G:'#9be8b0',k:'#1d1a17'});
   // Schilder (Billboards, zeigen zur Kamera)
   const sign=(key,txt,bg,fg,w)=>canv(sc,key,w||mw(txt)+4,9,c=>{c.fillStyle=bg;c.fillRect(0,0,w||mw(txt)+4,9);mt(c,txt,2,2,fg)});
-  sign('ks031','031-037','#c8283a','#fff');sign('kswc','WC','#f4f4f4','#2448a8');sign('kswc2','WC','#2f5fc0','#fff');sign('ksturn','TURNHALLE','#f4f4f4','#1d1a17');
+  sign('ks031','C031-C037','#c8283a','#fff');sign('kswc','WC','#f4f4f4','#2448a8');sign('kswc2','WC','#2f5fc0','#fff');sign('ksturn','TURNHALLE','#f4f4f4','#1d1a17');
   pix(sc,'kwarn',['.yyy.','yykyy','yykyy','yykyy','yyyyy','yykyy','.yyy.'],{y:'#ffd23f',k:'#1d1a17'});
 }
 
 class Klo extends Phaser.Scene{
-  constructor(){super('klo')}
+  constructor(key){super(key||'klo')}
+  // Abschnitte, Uhr-Tempo und Ziel-Anzeige; die Szene `Pause2` (Lauf zum Kiosk) überschreibt sie
+  get secs(){return KLO_SEC}
+  get clockRate(){return 3}
+  get goal(){return 'WC'}
   create(){
     const S=this;window.__zsPaused=false;S.paused=false;S.dialog=null;S.dbox=null;S.typeEv=null;S.running=false;
     const k3=S.registry.get('k3');S.gsec=Math.max(1500,((k3&&k3.time)||1200)+300);
@@ -82,7 +85,7 @@ class Klo extends Phaser.Scene{
     S.pauseT=T(GW/2,GH/2,'PAUSE\n\nTIPPEN ZUM WEITERSPIELEN',8).setOrigin(.5).setAlign('center').setBackgroundColor('#1d1a17').setPadding(10,10).setVisible(false).setDepth(560);
     S.makeInput();
     S.events.once('shutdown',()=>clearInterval(songTimer));
-    S.buildSection(1);S.render(0);play('office');
+    S.buildSection(1);S.render(0);play(this.song||'klo');
     const A=S.touch?'A':'die Leertaste',B=S.touch?'B':'X',LR=S.touch?'◀ ▶':'Die Pfeiltasten';
     S.startDialog([['','ZWISCHENSPIEL: DER TOILETTENSCHLÜSSEL'],['','Deutsch in B121. Die Geflügelrolle und der Energy Drink machen sich bemerkbar …'],
       ['DU','Herr Becker, darf ich bitte kurz auf die Toilette?'],['HERR BECKER','Jetzt? … Na gut. Hier ist der Schlüssel. Aber nicht trödeln!'],
@@ -90,11 +93,11 @@ class Klo extends Phaser.Scene{
       ['',`Mit ${B} rufst du „DARF ICH MAL?“. Mitschüler und Lehrkräfte gehen dann zur Seite.`],
       ['','Jeder Zusammenstoß kostet Zeit. Ist das DRINGEND-Meter voll, musst du den Flur nochmal laufen.']],()=>S.go());
   }
-  go(){const S=this;S.running=true;play('klo');S.msg(KLO_SEC[S.sec].name+' – LOS!',1000)}
+  go(){const S=this;S.running=true;play(S.song||'klo');S.msg(S.secs[S.sec].name+' – LOS!',1000)}
   msg(s,ms=1100){const t=this.tMsg;t.setText(s).setAlpha(1);this.tweens.killTweensOf(t);this.tweens.add({targets:t,alpha:0,delay:ms,duration:300})}
   // ---------- Abschnitt aufbauen ----------
   buildSection(n){
-    const S=this,sec=KLO_SEC[n];S.sec=n;S.L=sec.L;S.pos=0;S.v=0;S.stun=0;S.inv=0;S.urg=S.urg0[n];S.runQ=sec.run.slice();S.ending=false;
+    const S=this,sec=S.secs[n];S.sec=n;S.L=sec.L;S.pos=0;S.v=0;S.stun=0;S.inv=0;S.urg=S.urg0[n];S.runQ=sec.run.slice();S.ending=false;
     for(const o of S.objs)S.killObj(o);S.objs=[];if(S.warnR){S.warnR.destroy();S.warnR=null}for(const s of S.shots)s.t.destroy();S.shots=[];
     S.pl.lane=0;S.pl.x=0;S.pl.jy=0;S.pl.vy=0;
     const R=Phaser.Math.Between,pickL=()=>R(-1,1),X=l=>l*KL.LANE;
@@ -102,12 +105,17 @@ class Klo extends Phaser.Scene{
     for(const[z,kind]of sec.obs){
       if(kind==='muell'||kind==='muell2'){const ls=Phaser.Utils.Array.Shuffle([-1,0,1]).slice(0,kind==='muell2'?2:1);ls.forEach((l,i)=>add({kind:'muell',tex:'km'+R(0,3),x:X(l),z:z+i*1.5,h:.45,hw:.55,hd:.5,low:true}))}
       else if(kind==='gruppe'||kind==='gruppe3'){const ls=kind==='gruppe3'?[-1,0,1]:(Math.random()<.5?[-1,0]:[0,1]),grp={};ls.forEach((l,i)=>add({kind:'schueler',tex:'ks'+((i+R(0,3))%4),x:X(l)+(Math.random()-.5)*.3,z:z+(Math.random()-.5),h:1.6,hw:.6,hd:.5,polite:true,grp}))}
-      else if(kind==='tuer'){const s=Math.random()<.5?-1:1;add({kind:'tuer',tex:'kwarn',side:s,x:s*(KL.HW-.6),y:3.7,z,h:.7,hw:0,hd:.5,open:0,deco:true})}
+      else if(kind==='tuer'){const s=sec.name==='B-TRAKT'?-1:Math.random()<.5?-1:1;/* im B-Trakt sind rechts nur Fenster */add({kind:'tuer',tex:'kwarn',side:s,x:s*(KL.HW-.6),y:3.7,z,h:.7,hw:0,hd:.5,open:0,deco:true})}
       else if(kind==='lehrer'){add({kind:'lehrer',tex:'kl1',x:X(pickL()),z,h:1.8,hw:.6,hd:.5,polite:true,vz:-1.6})}
       else if(kind==='haus'){const s=Math.random()<.5?-1:1;const o=add({kind:'haus',tex:'khaus',x:s*2.5,z,h:3.4,hw:.9,hd:.8,flip:s<0,side:s});o.dust=add({kind:'deco',tex:'kstaub',x:s*3.1,y:2.7,z,h:.6,deco:true,vis:false})}
       else if(kind==='wischen'){const c=pickL(),w=c===0?(Math.random()<.5?-1:1):0;add({kind:'putz',tex:'kw1',x:X(c),z,h:1.7,hw:.65,hd:.5});add({kind:'deco',tex:'keimer',x:X(c)+.8,z:z+.4,h:.5,deco:true});
         add({kind:'schild',tex:'kschild',x:X(c),z:z-3,h:.9,hw:.5,hd:.4,low:true});S.objs.push({kind:'nass',x:X(w),z,hw:1,hd:2.2,low:true,flat:true})}
+      else if(S.addKind)S.addKind(kind,z,add,X,pickL);
     }
+    S.decorate(n,add,R);
+  }
+  decorate(n,add,R){
+    const S=this;
     // Schilder und Deko
     if(n===2){[36,112,170].forEach(z=>add({kind:'deco',tex:'ks031',x:0,y:3.05,z,h:.55,deco:true}));add({kind:'deco',tex:'kswc',x:-KL.HW+.5,y:3.8,z:S.L-8,h:.6,deco:true});add({kind:'deco',tex:'ksturn',x:KL.HW-1.3,y:4,z:S.L-7.5,h:.6,deco:true})}
     else add({kind:'deco',tex:'kswc2',x:0,y:4.15,z:S.L,h:.5,deco:true});
@@ -125,6 +133,14 @@ class Klo extends Phaser.Scene{
     const wq=(s,z1,z2,y1,y2,c,a)=>{const[a1,a2]=clip(z1,z2);if(a2<=a1)return;const x=s*HW;poly([S.P(x,y1,a1),S.P(x,y2,a1),S.P(x,y2,a2),S.P(x,y1,a2)],c,a)};
     const fq=(x1,x2,z1,z2,c,y=0,a)=>{const[a1,a2]=clip(z1,z2);if(a2<=a1)return;poly([S.P(x1,y,a1),S.P(x2,y,a1),S.P(x2,y,a2),S.P(x1,y,a2)],c,a)};
     const face=(x1,x2,y1,y2,z,c,a)=>{const r=z-cz;if(r<ZN||r>ze+.01)return;const p=S.P(x1,y2,r),q=S.P(x2,y1,r);g.fillStyle(col(c),a==null?1:a).fillRect(p[0],p[1],q[0]-p[0],q[1]-p[1])};
+    S.scenery({g,col,poly,clip,wq,fq,face,cz,ze,HW,CH,ZN,b,time});
+    // Nasser Boden / Glatteis
+    for(const o of S.objs)if(o.kind==='nass'||o.kind==='eis'){const ice=o.kind==='eis';fq(o.x-1,o.x+1,o.z-o.hd,o.z+o.hd,ice?'#dff2fb':'#9fd0ea',0,.8);fq(o.x-.6,o.x+.2,o.z-1.2,o.z-.6,ice?'#ffffff':'#e4f4fc',0,.8)}
+    S.drawSprites(cz,ze,ZN,time);
+  }
+  // Flur-Kulisse (B-Trakt / C-Trakt)
+  scenery(h){
+    const S=this,{g,col,poly,wq,fq,face,cz,ze,HW,CH,ZN,b}=h;
     // Decke, Boden, Wände
     g.fillStyle(col('#f2f2ee')).fillRect(0,0,GW,GH);
     poly([S.P(-HW,0,ZN),S.P(HW,0,ZN),S.P(HW,0,ze),S.P(-HW,0,ze)],'#ddd3bf');
@@ -158,8 +174,9 @@ class Klo extends Phaser.Scene{
       face(-HW,HW,0,CH,L,'#ecebe6');face(-2,2,2.2,4.6,L,'#cfe6f3');face(-HW,HW,1.9,2.15,L,'#2448a8');
       // Glastüren quer über den Flur (offen)
       for(const z of[36,112,170]){face(-HW,HW,3.55,3.8,z,'#f8f8f8');face(-HW,HW,3.8,CH,z,'#d6e8f0',.55);face(-HW,-HW+.22,0,3.8,z,'#f8f8f8');face(HW-.22,HW,0,3.8,z,'#f8f8f8')}}
-    // Nasser Boden
-    for(const o of S.objs)if(o.kind==='nass'){fq(o.x-1,o.x+1,o.z-o.hd,o.z+o.hd,'#9fd0ea',0,.75);fq(o.x-.6,o.x+.2,o.z-1.2,o.z-.6,'#e4f4fc',0,.8)}
+  }
+  drawSprites(cz,ze,ZN,time){
+    const S=this,g=S.g;
     // Figuren und Dinge als Sprites (nach Entfernung sortiert)
     for(const o of S.objs){
       if(o.kind==='tuer'){S.drawDoor(o,cz,ze,time);continue}
@@ -177,14 +194,14 @@ class Klo extends Phaser.Scene{
     const S=this,r=o.z-cz;if(!o.g)o.g=S.add.graphics();const g=o.g;g.clear();o.spr.setVisible(false);
     if(r<KL.ZN+.3||r>ze)return;g.setDepth(KD(r));
     if(o.open>0){const x1=o.side*KL.HW,x2=o.side*(KL.HW-1.9*o.open),p=S.P(Math.min(x1,x2),3.4,r),q=S.P(Math.max(x1,x2),0,r);
-      g.fillStyle(S.sec===1?0x2f5fc0:0x2c5cc4).fillRect(p[0],p[1],q[0]-p[0],q[1]-p[1]);g.lineStyle(1,0x1d1a17,.6).strokeRect(p[0],p[1],q[0]-p[0],q[1]-p[1]);
-      const s=S.P(o.side*(KL.HW-1.9*o.open*.55),2.9,r),s2=S.P(o.side*(KL.HW-1.9*o.open*.45),1.1,r);g.fillStyle(0xc8283a).fillRect(Math.min(s[0],s2[0]),s[1],Math.abs(s2[0]-s[0])+1,s2[1]-s[1])}
+      g.fillStyle(o.col!=null?o.col:S.sec===1?0x2f5fc0:0x2c5cc4).fillRect(p[0],p[1],q[0]-p[0],q[1]-p[1]);g.lineStyle(o.glass?2:1,o.glass?0x3a4048:0x1d1a17,o.glass?1:.6).strokeRect(p[0],p[1],q[0]-p[0],q[1]-p[1]);
+      if(o.glass)return;const s=S.P(o.side*(KL.HW-1.9*o.open*.55),2.9,r),s2=S.P(o.side*(KL.HW-1.9*o.open*.45),1.1,r);g.fillStyle(0xc8283a).fillRect(Math.min(s[0],s2[0]),s[1],Math.abs(s2[0]-s[0])+1,s2[1]-s[1])}
     else if(o.warn&&Math.floor(time/130)%2===0){o.spr.setVisible(true);const[sx,sy]=S.P(o.x,o.y,r);o.spr.setPosition(Math.round(sx),Math.round(sy)).setScale(Math.max(1,o.h*KL.F/r/7)).setDepth(KD(r))}
   }
   // ---------- Spiel ----------
   hit(o){
-    const S=this;if(S.inv>0)return;S.hits++;S.inv=1.3;S.v=0;S.stun=o.kind==='lehrer'?1:.6;
-    const t={muell:['UPS! MÜLL!',6],schild:['VORSICHT, RUTSCHGEFAHR!',6],nass:['RUTSCHIG!',6],schueler:['AUTSCH! SORRY!',7],tuer:['TÜR AUF! AUA!',8],lehrer:['DIE KOPIEN! BEIM AUFSAMMELN HELFEN …',11],haus:['VORSICHT, LEITER!',8],putz:['HIER WIRD GEWISCHT!',7],renner:['RENNEN IM FLUR!',7]}[o.kind]||['AUTSCH!',6];
+    const S=this;if(S.inv>0)return;S.hits++;S.inv=1.3;S.v=0;S.stun=o.kind==='lehrer'||o.kind==='aufsicht'?1.1:.6;
+    const t={muell:['UPS! MÜLL!',6],schild:['VORSICHT, RUTSCHGEFAHR!',6],nass:['RUTSCHIG!',6],schueler:['AUTSCH! SORRY!',7],tuer:['TÜR AUF! AUA!',8],lehrer:['DIE KOPIEN! BEIM AUFSAMMELN HELFEN …',11],haus:['VORSICHT, LEITER!',8],putz:['HIER WIRD GEWISCHT!',7],renner:['RENNEN IM FLUR!',7],aufsicht:['„NICHT RENNEN!“',8],ball:['BALL AN DIE BEINE!',6],eis:['GLATTEIS! RUTSCH!',6]}[o.kind]||['AUTSCH!',6];
     S.urg=Math.min(100,S.urg+t[1]);S.msg(t[0],1100);snd(160,.25,'sawtooth',.07,-60);S.cameras.main.shake(140,.008);
     if(o.kind==='lehrer'){for(let i=0;i<8;i++){const p=S.add.image(GW/2+(Math.random()-.5)*40,120,'km2').setScale(3).setDepth(450);S.tweens.add({targets:p,x:p.x+(Math.random()-.5)*220,y:60+Math.random()*120,angle:Math.random()*360,alpha:0,duration:900,onComplete:()=>p.destroy()})}}
   }
@@ -215,16 +232,16 @@ class Klo extends Phaser.Scene{
   }
   fail(){
     const S=this;S.running=false;play(null);snd(200,.4,'sawtooth',.07,-100);
-    S.startDialog([['','DAS WIRD ZU KNAPP!'],['','Zu viele Zusammenstöße. Nochmal ab Anfang vom '+KLO_SEC[S.sec].name+'!']],()=>{S.tries++;S.buildSection(S.sec);S.render(0);S.go()});
+    S.startDialog([['','DAS WIRD ZU KNAPP!'],['','Zu viele Zusammenstöße. Nochmal ab Anfang vom '+S.secs[S.sec].name+'!']],()=>{S.tries++;S.buildSection(S.sec);S.render(0);S.go()});
   }
   update(time,dms){
-    const S=this,dt=Math.min(dms,40)/1000,inp=S.readInput(),sec=KLO_SEC[S.sec];
+    const S=this,dt=Math.min(dms,40)/1000,inp=S.readInput(),sec=S.secs[S.sec];
     // Anzeige
     const h=S.hud;h.clear();h.fillStyle(0x1d1a17,.9).fillRect(0,0,GW,18);h.fillStyle(0x3a3f48).fillRect(138,5,34,8);h.fillStyle(S.urg>75?0xff6b5e:S.urg>50?0xffd23f:0x3fd16b).fillRect(138,5,Math.round(.34*S.urg),8);
-    S.tSec.setText(sec.name);S.tTime.setText(fmt(S.gsec));S.tDist.setText(S.running?'WC: '+Math.max(0,Math.ceil((S.L-sec.stop-S.pos)/3))+' m':'');
+    S.tSec.setText(sec.name);S.tTime.setText(fmt(S.gsec));S.tDist.setText(S.running?S.goal+': '+Math.max(0,Math.ceil((S.L-sec.stop-S.pos)/3))+' m':'');
     if(S.dialog||S.paused){S.render(time);return}
     if(S.running){
-      S.gsec+=dt*3;
+      S.gsec+=dt*S.clockRate;
       // Steuerung
       if(inp.l&&!S.prevL)S.pl.lane=Math.max(-1,S.pl.lane-1);if(inp.r&&!S.prevR)S.pl.lane=Math.min(1,S.pl.lane+1);
       if(inp.a&&!S.prevA&&S.pl.jy<=0){S.pl.vy=7;snd(520,.08,'square',.04,300)}
@@ -248,10 +265,12 @@ class Klo extends Phaser.Scene{
         if(o.kind==='renner'){o.z+=o.vz*dt;o.spr.setTexture(Math.floor(time/90)%2?'kr1':'kr2');o.vis=o.z>S.pos-.8;if(o.z>S.pos+6){o.vis=false;o.gone=true}}
         if(o.kind==='haus'&&r<40&&r>-1){o.dust.vis=Math.floor(time/100)%3!==0;if(Math.floor(time/400)!==o.bz){o.bz=Math.floor(time/400);if(o.bz%2===0)snd(95+Math.random()*20,.3,'sawtooth',.025)}}
         if(o.kind==='tuer'){o.warn=r<30;if(r<17&&o.open<1){if(o.open===0)snd(220,.15,'square',.05,-60);o.open=Math.min(1,o.open+dt*5)}}
+        if(S.updObj)S.updObj(o,r,dt,time);
         // Zusammenstoß
         if(o.deco||o.away||o.gone)continue;
-        let hx=o.hw,hit=false;
+        let hx=o.hw,hit=false,hv;
         if(o.kind==='tuer'){if(o.open>.5&&Math.abs(r)<o.hd&&S.pl.x*o.side>KL.HW-1.9-.5)hit=true}
+        else if(S.hitTest&&(hv=S.hitTest(o,r))!==undefined)hit=hv;
         else if(Math.abs(r)<o.hd&&Math.abs(o.x-S.pl.x)<hx+.5&&!(o.low&&S.pl.jy>.35))hit=true;
         if(hit)S.hit(o);
       }

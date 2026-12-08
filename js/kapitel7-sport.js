@@ -1,4 +1,4 @@
-// Zu spät! – Kapitel 7: Sportunterricht
+// FERspätet! – Kapitel 7: Sportunterricht
 // Szene `Sport` in der Turnhalle (nach Foto: Fensterband links, Backsteinwand mit Korb, Sprossenwand, blaue Matte,
 // Kletterstangen, bunte Linien auf dem Hallenboden). Herr Agil (erfundene Figur) leitet die Stunde. Drei Phasen:
 // 1. Trainer-Spots: in den leuchtenden Spot laufen, B halten (Kraft), im grünen Bereich loslassen = Wurf.
@@ -9,7 +9,6 @@
 // 3. Freiwürfe: Richtung stoppen, dann Kraft stoppen. Mindestens 2 von 3, sonst drei neue.
 
 // ================= KAPITEL 7: SPORTUNTERRICHT =================
-SONGS.sport={ms:120,mel:[523,0,523,659,0,784,0,659,698,0,698,880,0,698,0,587,523,0,523,659,0,784,0,1047,988,0,784,0,659,0,0,0],bas:[131,131,175,175,196,196,131,131]};
 const SP_START=13800,SP_SPAN=2700;   // 11:40 Uhr, 45 Minuten
 const SFL=192,SRX=342,SRY=84,SFM=183; // Hallenboden (Füße), Mitte des Korbrings, Feldmitte in der Tiefe
 const SP_HW=14;                      // halbe Breite eines Spots
@@ -106,7 +105,7 @@ class Sport extends Phaser.Scene{
   constructor(){super('sport')}
   create(){
     const S=this;window.__zsPaused=false;window.__zsSport=S;S.paused=false;S.dialog=null;S.dbox=null;S.typeEv=null;
-    S.phase=0;S.mode='intro';S.gsec=SP_START;S.tries=1;S.pts=0;S.lock=true;
+    S.phase=0;S.mode='intro';S.gsec=SP_START+240;S.tries=1;S.pts=0;S.lock=true;
     S.si=0;S.att=0;S.spotsFirst=0;S.pushed=0;S.caught=0;S.throws=0;S.ti=0;S.clean=0;S.ft=0;S.fh=0;S.notes=[];
     S.hasBall=true;S.fly=null;S.holdBy=null;S.charging=false;S.pt=0;S.stun=0;S.lastDir=0;S.runT=0;S.sqCd=0;S.anT=0;S.drib=0;S.throwT=0;S.prev={};
     S.add.image(0,0,'halle').setOrigin(0);
@@ -136,10 +135,10 @@ class Sport extends Phaser.Scene{
     S.pauseT=T(GW/2,GH/2,'PAUSE\n\nTIPPEN ZUM WEITERSPIELEN',8).setOrigin(.5).setAlign('center').setBackgroundColor('#1d1a17').setPadding(10,10).setVisible(false).setDepth(80);
     S.makeInput();
     S.events.once('shutdown',()=>clearInterval(songTimer));
-    play('office');
+    play('sport');
     const dp=+(new URLSearchParams(location.search).get('phase'))||1;  // Test-Abkürzung: &phase=2 oder 3
     const key=S.touch?'B':'X';
-    S.startDialog([['','KAPITEL 7: SPORTUNTERRICHT'],['','11:40 Uhr. Turnhalle. Es riecht nach Hallenboden und Deo.'],
+    S.startDialog([['','KAPITEL 7: SPORTUNTERRICHT'],['','11:44 Uhr. Umziehen hat gedauert – zu spät. Die Turnhalle riecht nach Hallenboden und Deo.'],
       ['HERR AGIL','*PFIIIFF!* Moin zusammen! Heute: Basketball. Ich rufe eine Position, ihr werft von dort.'],
       ['HERR AGIL','Und zwei von euch verteidigen. Mal sehen, ob du dich freiläufst!'],
       ['','Lauf in den leuchtenden Spot. '+key+' halten lädt die Kraft. Im grünen Bereich loslassen!'],

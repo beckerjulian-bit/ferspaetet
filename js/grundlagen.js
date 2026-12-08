@@ -1,4 +1,4 @@
-// Zu spät! – Grundlagen
+// FERspätet! – Grundlagen
 // Spielfläche, Pixelschrift, Zeichenhilfen, Ton und Musik, Spielerfigur. Wird von allen Szenen genutzt.
 
 const GW=384,GH=216,GROUND=184,WORLD=5800,ARENA=5400;
@@ -19,10 +19,7 @@ let ac=null,music=true,songTimer=null,song=null,step=0;
 function unlock(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
 function snd(f,d,type='square',v=.06,slide=0,delay=0){if(!ac)return;const t0=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.linearRampToValueAtTime(Math.max(30,f+slide),t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0008,t0+d);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+.02)}
 function noise(d,v=.08){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=v;s.buffer=b;s.connect(g);g.connect(ac.destination);s.start()}
-const SONGS={
- street:{ms:150,mel:[523,0,659,784,659,0,523,587,659,0,587,523,494,0,440,494,523,0,659,784,880,0,784,659,587,0,659,587,523,0,0,0],bas:[131,131,175,175,196,196,131,131]},
- boss:{ms:120,mel:[440,440,0,523,0,440,659,0,622,0,587,0,523,494,0,415,440,440,0,523,0,659,880,0,831,0,784,0,740,659,0,0],bas:[110,110,110,110,104,104,123,123]}};
-function play(name){song=SONGS[name]||null;step=0;clearInterval(songTimer);if(!song)return;songTimer=setInterval(()=>{if(!ac||!music||!song||window.__zsPaused)return;const f=song.mel[step%32];if(f)snd(f,song.ms/1000*.8,'square',.022);if(step%4===0)snd(song.bas[(step/4)%8],song.ms/1000*3.5,'triangle',.07);if(step%2===0)noise(.03,.015);step++},song.ms)}
+const SONGS={};   // Themes und Musik-Engine stehen in musik.js
 
 // ---------- Texturen ----------
 const PAL={k:'#1d1a17',s:'#f2c6a0',h:'#d9473b',w:'#f4f4f4',j:'#2f6fd6',J:'#1f4fa0',b:'#f28c28',p:'#2a2f45',n:'#ffd23f',e:'#1d1a17'};

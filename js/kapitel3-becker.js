@@ -1,9 +1,11 @@
-// Zu spät! – Kapitel 3: Raum B121, Herr Becker
+// FERspätet! – Kapitel 3: Raum B121, Herr Becker
 // Szene `Becker` (Stufe 1 Ausweichen, Stufe 2 Anruf).
 
 // ================= KAPITEL 3: UNTERRICHT BEI HERRN BECKER =================
-SONGS.becker={ms:115,mel:[392,0,392,466,0,392,523,0,587,0,523,466,392,0,349,0,392,0,392,466,0,587,698,0,659,0,587,523,466,0,0,0],bas:[98,98,98,98,117,117,131,131]};
+const PB_SCALE=1.4,BK_T1=32,BK_CD=.9;   // Spielerfigur größer; Stufe 1 dauert länger; Abklingzeit der Entschuldigungen
+const BK_KOMMENTAR=['Ah, das ist ja interessant.','Das habe ich noch nie gehört.','Interessante Ausrede!','Ein Eichhörnchen? Ernsthaft?','Das ist ja kreativ …','Unterschrift von wem?','Ein linker Zeh?','Hmm. Notiert.','Und das soll ich glauben?','Hätte, hätte, Fahrradkette.'];
 function makeTextures4(sc){
+  pix(sc,'p_duck',[...HEAD,...BODY.slice(3),...LEGS.jump.slice(-2)],PAL);
   canv(sc,'klasse',GW,GROUND,c=>{
     c.fillStyle='#ece9e2';c.fillRect(0,0,GW,GROUND);c.fillStyle='#dcd8cf';c.fillRect(0,0,GW,10);c.fillStyle='#c9c4b8';c.fillRect(30,10,170,3);for(let x=32;x<198;x+=3)c.fillRect(x,13,1,2);
     // OSB-Platte und blaue Tuer links
@@ -46,7 +48,7 @@ function makeTextures4(sc){
   canv(sc,'zusatz',12,14,c=>{c.fillStyle='#fff';c.fillRect(0,0,12,14);c.fillStyle='#9aa3ad';for(let y=3;y<13;y+=3)c.fillRect(2,y,8,1);c.fillStyle='#d9473b';c.fillRect(0,0,12,2)});
 }
 
-const BECKER_SPRUECHE=[['War die Geflügelrolle bei Lidl im Angebot?','LIDL?'],['E-Scooter vergessen zu laden?','AKKU?'],['Stau auf der Wilhelmstraße? Schon wieder?','STAU?!'],['Zum Geburtstag wünschst du dir am besten einen Wecker!','WECKER!'],['War die Geflügelrolle bei Lidl im Angebot?','LIDL?'],['E-Scooter vergessen zu laden?','AKKU?'],['Stau auf der Wilhelmstraße? Schon wieder?','STAU?!'],['Zum Geburtstag wünschst du dir am besten einen Wecker!','WECKER!'],['Ah, der Herr gibt sich die Ehre!','EHRE!'],['Guten Morgen! Oder schon Mittag?','MITTAG?'],['Die Uhr hängt übrigens da vorne.','UHR!'],['Zeit ist relativ, was?','RELATIV!'],['Wir sind schon auf Seite 47.','S. 47!'],['Lass dir ruhig Zeit. Wir warten gern.','WARTEN!']];
+const BECKER_SPRUECHE=[['War die Geflügelrolle bei Lidl im Angebot?','LIDL?'],['E-Scooter vergessen zu laden?','AKKU?'],['Stau auf der Wilhelmstraße? Schon wieder?','STAU?!'],['Zum Geburtstag wünschst du dir am besten einen Wecker!','WECKER!'],['War die Geflügelrolle bei Lidl im Angebot?','LIDL?'],['E-Scooter vergessen zu laden?','AKKU?'],['Stau auf der Wilhelmstraße? Schon wieder?','STAU?!'],['Zum Geburtstag wünschst du dir am besten einen Wecker!','WECKER!'],['Aha. Verstehe. Ganz bestimmt.','AHA?!'],['Verstehe. Und der Hund hat den Wecker gefressen?','VERSTEHE!'],['Guten Morgen! Oder schon Mittag?','MITTAG?'],['Die Uhr hängt übrigens da vorne.','UHR!'],['Zeit ist relativ, was?','RELATIV!'],['Wir sind schon auf Seite 47.','S. 47!'],['Lass dir ruhig Zeit. Wir warten gern.','WARTEN!']];
 
 const KONJ_OK=['hätte','wäre','würde','könnte','müsste','käme','ginge','wüsste','dürfte','sähe','bliebe','gäbe'];
 const KONJ_BAD=['hat','ist','wird','kann','muss','kommt','geht','weiß','darf','sieht'];
@@ -59,17 +61,20 @@ class Becker extends Phaser.Scene{
     S.solids=S.physics.add.staticGroup();S.oneway=S.physics.add.staticGroup();
     const fl=S.add.rectangle(GW/2,GROUND+20,GW,40);fl.setVisible(false);S.solids.add(fl);
     const oneRect=(x,y,w)=>{const r=S.add.rectangle(x+w/2,y+2,w,4);r.setVisible(false);S.oneway.add(r);r.body.checkCollision.down=false;r.body.checkCollision.left=false;r.body.checkCollision.right=false};
-    for(const x of[86,166,236]){S.add.image(x,GROUND,'tisch').setOrigin(0,1);oneRect(x,GROUND-16,40);S.add.image(x+4,GROUND,'stuhl').setOrigin(0,1);S.add.image(x+22,GROUND,'stuhl').setOrigin(0,1)}
+    S.cover=S.physics.add.staticGroup();S.TABLES=[86,166,236];
+    for(const x of[86,166,236]){S.add.image(x,GROUND,'tisch').setOrigin(0,1).setDepth(3);oneRect(x,GROUND-16,40);const cv=S.add.rectangle(x+20,GROUND-15,40,3);cv.setVisible(false);S.cover.add(cv);S.add.image(x+4,GROUND,'stuhl').setOrigin(0,1);S.add.image(x+22,GROUND,'stuhl').setOrigin(0,1)}
     oneRect(94,110,196);
     S.myDesk=S.add.text(106,GROUND-30,'DEIN PLATZ',{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:1,y:1}}).setOrigin(.5,1).setDepth(6).setVisible(false);
     S.add.image(300,GROUND,'pult').setOrigin(0,1);
-    S.p=S.physics.add.sprite(36,GROUND-10,'p_idle').setOrigin(.5,1).setDepth(10);S.p.body.setSize(8,19).setOffset(3,2);S.p.setCollideWorldBounds(true);
+    S.p=S.physics.add.sprite(36,GROUND-10,'p_idle').setOrigin(.5,1).setDepth(10).setScale(PB_SCALE);S.p.body.setSize(8,19).setOffset(3,2);S.p.setCollideWorldBounds(true);
     S.physics.world.setBounds(0,-100,GW,GH+200);S.physics.add.collider(S.p,S.solids);S.physics.add.collider(S.p,S.oneway);
     S.b=S.physics.add.sprite(330,GROUND,'beck_n').setOrigin(.5,1).setScale(2).setDepth(8);S.b.body.setAllowGravity(false);S.b.body.setImmovable(true);S.b.body.setSize(14,26).setOffset(2,4);S.b.setFlipX(true);
+    S.cdG=S.add.graphics().setDepth(12);
     S.phone=S.add.image(0,0,'handyB').setDepth(9).setScale(1.5).setVisible(false);
     S.planes=S.physics.add.group({allowGravity:false});
     S.physics.add.overlap(S.b,S.planes,(a,c)=>S.hitB(a===S.b?c:a));
     S.shots=S.physics.add.group();S.physics.add.collider(S.shots,S.solids,s=>{S.spark(s.x,s.y);if(s.shadow)s.shadow.destroy();s.destroy()});
+    S.physics.add.collider(S.shots,S.cover,s=>{S.spark(s.x,s.y);if(s.shadow)s.shadow.destroy();s.destroy();snd(330,.05,'square',.03)});
     S.physics.add.overlap(S.p,S.shots,(p,s)=>{S.hurt();if(s.shadow)s.shadow.destroy();s.destroy()});
     S.physics.add.overlap(S.p,S.b,()=>{if(S.stage!==3)S.hurt()});
     S.bubbles=[];
@@ -85,18 +90,18 @@ class Becker extends Phaser.Scene{
     S.makeInput();
     S.events.once('shutdown',()=>clearInterval(songTimer));
     const late=Math.max(1,Math.ceil((S.gsec-600)/60));
-    S.startDialog([['','KAPITEL 3: RAUM B121'],['','*klopf klopf* … Die Tür geht auf. 28 Köpfe drehen sich um.'],['HERR BECKER','Ah, der Herr gibt sich die Ehre! Wir sind gerade beim Konjunktiv.'],['HERR BECKER',`Wenn du pünktlich gewesen wärst, wüsstest du das. ${late} Minuten! Respekt.`],['HERR BECKER','War die Geflügelrolle bei Lidl im Angebot, oder warum bist du so spät?'],['','STUFE 1 VON 3: Weiche Herrn Beckers Sprüchen aus! Springen mit A, Doppelsprung in der Luft.']],()=>S.startStage(1));
+    S.startDialog([['','KAPITEL 3: RAUM B121'],['','*klopf klopf* … Die Tür geht auf. 28 Köpfe drehen sich um.'],['HERR BECKER','Ah, da gibt sich ja jemand die Ehre! Wir sind gerade beim Konjunktiv.'],['HERR BECKER',`Wenn du pünktlich gewesen wärst, wüsstest du das. ${late} Minuten! Respekt.`],['HERR BECKER','War die Geflügelrolle bei Lidl im Angebot, oder warum bist du so spät?'],['','STUFE 1 VON 3: Weiche Herrn Beckers Sprüchen aus! Springen mit A, Doppelsprung in der Luft.']],()=>S.startStage(1));
   }
   clearAll(){const S=this;for(const t of S.bubbles)t.destroy();S.bubbles=[];for(const w of S.words)w.destroy();S.words=[];for(const z of S.shots.getChildren())if(z.shadow)z.shadow.destroy();S.shots.clear(true,true);S.planes.clear(true,true)}
   startStage(n){
     const S=this;S.clearAll();S.stage=n;S.fight=true;S.hp=3;S.inv=1;S.tries++;S.atk=1;S.atkN=0;S.tBars.setVisible(true);S.p.setPosition(36,GROUND-20);S.p.setVelocity(0,0);
     S.b.x=330;S.b.setTexture(n===1?'beck_s':n===2?'beck_n':'beck_a');S.phone.setVisible(n===2);S.myDesk.setVisible(n===3);
-    if(n===1)S.t1=20;if(n===2){S.conv=0;S.call=0}if(n===3){S.hw=0;S.check=0;S.spawnT=0}
+    if(n===1)S.t1=BK_T1;if(n===2){S.conv=0;S.call=0}if(n===3){S.hw=0;S.check=0;S.spawnT=0}
     play('becker');
   }
   say(s,ms=1400){const S=this;S.bubbleB.setText(s);S.bubbleB.setPosition(Math.round(Phaser.Math.Clamp(S.b.x,S.bubbleB.width/2+2,GW-S.bubbleB.width/2-2)),Math.round(S.b.y-64)).setVisible(true);if(S.sayEv)S.sayEv.remove();S.sayEv=S.time.delayedCall(ms,()=>S.bubbleB.setVisible(false))}
   spark(x,y,col=0xffd23f){for(let i=0;i<5;i++){const r=this.add.rectangle(x,y,2,2,col).setDepth(15);this.tweens.add({targets:r,x:x+Phaser.Math.Between(-12,12),y:y+Phaser.Math.Between(-12,6),alpha:0,duration:350,onComplete:()=>r.destroy()})}}
-  spruch(fast,lane){const S=this,LANES=[GROUND-7,GROUND-31,132,98];if(lane==null)lane=Phaser.Utils.Array.GetRandom([0,0,1,1,2,3]);const hgt=LANES[lane],st=S.stage;
+  spruch(fast,lane){const S=this,LANES=[GROUND-7,146,122,90];if(lane==null)lane=Phaser.Utils.Array.GetRandom([0,0,1,1,2,3]);const hgt=LANES[lane],st=S.stage;
     const warn=S.add.text(GW-6,hgt,'!',{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:1}}).setOrigin(1,.5).setDepth(13);
     S.tweens.add({targets:warn,alpha:.2,duration:150,yoyo:true,repeat:3});snd(1200,.05,'square',.03);
     const pick=Phaser.Utils.Array.GetRandom(BECKER_SPRUECHE);S.say(pick[0],1500);
@@ -105,13 +110,13 @@ class Becker extends Phaser.Scene{
       t.vx=-(55+Math.random()*15+(fast||0));t.lane=lane;S.bubbles.push(t);snd(300,.12,'square',.04,-80)})}
   hitB(pl){
     const S=this;if(!S.fight||!pl.active)return;S.spark(pl.x,pl.y,0xffffff);pl.destroy();if(S.stage!==2)return;
-    S.hits++;S.conv=Math.min(100,S.conv+7);S.call=Math.max(0,S.call-3);S.b.setTintFill(0xffffff);S.time.delayedCall(80,()=>S.b&&S.b.clearTint());snd(520,.06,'square',.05,200);
-    if(Math.random()<.3)S.say(Phaser.Utils.Array.GetRandom(['Ein Eichhörnchen? Ernsthaft?','Das ist ja kreativ …','Unterschrift von wem?','Ein linker Zeh?','Interessant. Weiter.']));
+    S.hits++;S.conv=Math.min(100,S.conv+10);S.call=Math.max(0,S.call-3);S.b.setTintFill(0xffffff);S.time.delayedCall(80,()=>S.b&&S.b.clearTint());snd(520,.06,'square',.05,200);
+    S.say(BK_KOMMENTAR[(S.komN=((S.komN||0)+1))%BK_KOMMENTAR.length],1200);
     if(S.conv>=100)S.endStage2();
   }
   hurt(){const S=this;if(S.inv>0||!S.fight)return;S.hp--;S.lost++;S.inv=1.3;S.gsec+=15;S.cameras.main.shake(150,.01);snd(160,.25,'sawtooth',.08,-80);S.p.setVelocity(-120,-160);
     if(S.hp<=0){S.fight=false;S.clearAll();const n=S.stage;S.startDialog([['DU','Uff … das war zu viel auf einmal.'],['HERR BECKER','Hätte, hätte, Fahrradkette. Nochmal von vorn!'],['',`Stufe ${n} nochmal!`]],()=>S.startStage(n))}else S.msg('AUTSCH! +15 S')}
-  endStage1(){const S=this;S.fight=false;S.clearAll();S.startDialog([['HERR BECKER','So. Genug geredet. Ich ruf jetzt mal deine Eltern an.'],['DU','Warten Sie! Ich hab Entschuldigungen! Ganz viele! Hier, im Schulplaner!'],['','STUFE 2 VON 3: Wirf Entschuldigungsschreiben (B) auf Herrn Becker, bevor die Eltern abheben!']],()=>S.startStage(2))}
+  endStage1(){const S=this;S.fight=false;S.clearAll();S.startDialog([['HERR BECKER','So. Genug geredet. Ich ruf jetzt mal deine Eltern an.'],['DU','Warten Sie! Ich hab Entschuldigungen! Ganz viele! Hier, im Schulplaner!'],['','STUFE 2 VON 3: Wirf Entschuldigungsschreiben (B) auf Herrn Becker, bevor die Eltern abheben!'],['','Jede Entschuldigung braucht einen Moment (gelber Balken). Und wenn Zusatzaufgaben herabregnen: schnell unter einen Tisch!']],()=>S.startStage(2))}
   endStage2(){const S=this;S.fight=false;S.clearAll();S.phone.setVisible(false);S.startDialog([['HERR BECKER','*legt auf* Ein Eichhörnchen, eine Geflügelrolle und ein linker Zeh. Na gut.'],['HERR BECKER','Dann zeig mir doch mal deine Hausaufgaben. Konjunktiv II, Seite 47, Nummer 3. Ich komme gleich rum.'],['DU','(Oh nein. Die hab ich nicht gemacht …)']],()=>S.scene.start('beckertop',{gsec:S.gsec,hits:S.hits,thrown:S.thrown,lost:S.lost,tries:S.tries}))}
   callFail(){const S=this;S.fight=false;S.clearAll();snd(880,.2,'square',.05);snd(880,.2,'square',.05,0,.35);
     S.startDialog([['HERR BECKER','*Tuuut … Klick* Ah, guten Morgen! Hier Becker, Friedrich-Ebert-Realschule. Ihr Kind ist heute …'],['DU','Oh nein. Die Eltern sind dran.'],['','Stufe 2 nochmal! Wirf schneller.']],()=>S.startStage(2))}
@@ -122,6 +127,14 @@ class Becker extends Phaser.Scene{
     S.startDialog([['HERR BECKER','*liest* „Hätte, wäre, würde …“ Konjunktiv II. Sogar korrekt.'],['HERR BECKER','Wenn ich nicht wüsste, dass du das gerade eben erst geschrieben hast, wäre ich beeindruckt.'],['HERR BECKER','Setz dich. Und ab heute wird der Schulplaner gepflegt. Ich schau ihn mir nächste Woche an.'],['DU','Versprochen! … Wann ist eigentlich Pause?']],()=>{
       S.registry.set('k3',{time:S.gsec});S.scene.start('end',{ch:3,arrival:S.gsec,hits:S.hits,thrown:S.thrown,lost:S.lost,tries:S.tries,wrong:S.wrong})});
   }
+  // Zusatzaufgaben-Regen: erst deutliche Warnung (Alarmton, blinkende „!“ oben und Schatten am Boden), dann fallen die Hefte
+  rainWarn(){const S=this;S.msg('ACHTUNG! ZUSATZAUFGABEN-REGEN! UNTER DEN TISCH!',2000);S.say('Moment … ich hab da noch Zusatzaufgaben!',1600);
+    for(let i=0;i<3;i++){snd(990,.1,'square',.05,0,i*.25);snd(740,.1,'square',.05,0,i*.25+.12)}
+    const xs=[];for(let i=0;i<8;i++)xs.push(Phaser.Utils.Array.GetRandom([20,50,140,215,290,60+Math.random()*220]));
+    const marks=[];for(const x of xs){const w=S.add.text(x,80,'!',{fontFamily:F,fontSize:'8px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:1}}).setOrigin(.5,0).setDepth(13);
+      const sh=S.add.rectangle(x,GROUND-1,12,2,0x1d1a17,.35).setDepth(5);S.tweens.add({targets:[w,sh],alpha:.25,duration:140,yoyo:true,repeat:-1});marks.push([w,sh])}
+    const tok=S.tries;xs.forEach((x,i)=>S.time.delayedCall(1300+i*170,()=>{const[w,sh]=marks[i];w.destroy();S.tweens.killTweensOf(sh);sh.setAlpha(.45);
+      if(!S.fight||S.stage!==2||S.tries!==tok){sh.destroy();return}const z=S.shots.create(x,-10,'zusatz');z.setVelocity(0,40);z.setAngularVelocity(Phaser.Math.Between(-90,90));z.body.setSize(10,12);z.shadow=sh}))}
   msg(s,ms=1400){const t=this.tMsg;t.setText(s).setAlpha(1);this.tweens.killTweensOf(t);this.tweens.add({targets:t,alpha:0,delay:ms,duration:300})}
   spawnWord(){
     const S=this,ok=Math.random()<.6,w=ok?Phaser.Utils.Array.GetRandom(KONJ_OK):Phaser.Utils.Array.GetRandom(KONJ_BAD);
@@ -139,24 +152,36 @@ class Becker extends Phaser.Scene{
     else if(jp&&S.coyote<=0&&S.jumps<2){body.velocity.y=-280;S.jumps=2;snd(700,.1,'square',.05,400)}
     body.setGravityY(!inp.a&&body.velocity.y<0?900:0);
     const tp=inp.b&&!S.prevThrow;S.prevThrow=inp.b;S.cd-=dt;S.throwT-=dt;
-    if(tp&&S.cd<=0&&S.planes.countActive()<3&&S.fight&&S.stage===2){S.cd=.28;S.thrown++;S.throwT=.15;const pl=S.planes.create(p.x+S.face*8,p.y-12,'plane');pl.setFlipX(S.face<0);pl.setVelocityX(S.face*240);pl.t0=time;snd(900,.06,'square',.04,-300)}
+    // Unter dem Tisch (Stufe 2): Man sitzt still und ist vor Zusatzaufgaben geschützt, kann aber nicht werfen
+    const inTable=S.TABLES.some(x=>p.x>x+3&&p.x<x+37);
+    S.ducking=S.stage===2&&S.fight&&inTable&&dir===0&&!inp.a&&(onG||S.ducking)&&p.y>GROUND-8;
+    if(tp&&S.ducking&&S.fight){S.msg('UNTER DEM TISCH KANNST DU NICHT WERFEN!',1100);snd(200,.04,'square',.03)}
+    if(tp&&!S.ducking&&S.cd>0&&S.fight&&S.stage===2){snd(200,.04,'square',.03)}
+    if(tp&&!S.ducking&&S.cd<=0&&S.planes.countActive()<3&&S.fight&&S.stage===2){S.cd=BK_CD;S.thrown++;S.throwT=.15;const pl=S.planes.create(p.x+S.face*8,p.y-17,'plane');pl.setFlipX(S.face<0);pl.setVelocityX(S.face*240);pl.t0=time;snd(900,.06,'square',.04,-300)}
     else if(tp&&S.fight&&S.stage!==2&&!S.noThrowMsg){S.noThrowMsg=true;S.msg(S.stage===1?'JETZT NUR AUSWEICHEN!':'SAMMLE DIE WÖRTER!',1000);S.time.delayedCall(1500,()=>S.noThrowMsg=false)}
     for(const pl of S.planes.getChildren())if(time-pl.t0>1500)pl.destroy();
     S.inv=Math.max(0,S.inv-dt);S.runT+=dt*Math.abs(body.velocity.x)/60;
     let key='p_idle';if(!onG)key='p_jump';else if(Math.abs(body.velocity.x)>12)key=Math.floor(S.runT*3)%2?'p_r1':'p_r2';if(S.throwT>0)key='p_throw';
-    p.setTexture(key).setFlipX(S.face<0).setVisible(!(S.inv>0&&Math.floor(time/70)%2));
+    // Unter dem Tisch duckt man sich (Stufe 2): die Tischplatte hält herabfallende Zusatzaufgaben ab
+    if(S.ducking)key='p_duck';
+    p.setTexture(key).setFlipX(S.face<0).setDepth(key==='p_duck'?2:10).setVisible(!(S.inv>0&&Math.floor(time/70)%2));
+    S.cdG.clear();if(S.stage===2&&S.fight&&S.cd>0){S.cdG.fillStyle(0x1d1a17,.6).fillRect(p.x-10,p.y-p.displayHeight-6,20,3);S.cdG.fillStyle(0xffd23f).fillRect(p.x-10,p.y-p.displayHeight-6,20*(1-S.cd/BK_CD),3)}
     S.phone.setPosition(S.b.x+11,S.b.y-44);
     if(!S.fight)return;
     S.gsec+=dt*3;S.atk-=dt;
     const pb=p.getBounds(),pr=new Phaser.Geom.Rectangle(pb.x+4,pb.y+3,pb.width-8,pb.height-4);
-    if(S.stage===1){S.t1-=dt;S.b.x=330+Math.sin(time/700)*16;
-      if(S.atk<=0){S.atk=S.t1>8?2.6:2.1;const ls=Phaser.Utils.Array.Shuffle([0,1,3]);S.spruch(S.t1<8?10:0,ls[0]);if(S.t1<8&&Math.random()<.35)S.time.delayedCall(900,()=>S.fight&&S.stage===1&&S.spruch(10,ls[1]))}
+    if(S.stage===1){S.t1-=dt;
+      // wird im Lauf der Stufe immer schneller: kürzere Abstände, schnellere Sprüche, öfter zwei oder drei auf einmal
+      const pg=Phaser.Math.Clamp(1-S.t1/BK_T1,0,1);S.b.x=330+Math.sin(time/(700-300*pg))*(16+14*pg);
+      if(S.atk<=0){S.atk=2.5-1.35*pg;const ls=Phaser.Utils.Array.Shuffle([0,1,3]),fast=Math.round(pg*50);S.spruch(fast,ls[0]);
+        if(pg>.25&&Math.random()<pg)S.time.delayedCall(700,()=>S.fight&&S.stage===1&&S.spruch(fast,ls[1]));
+        if(pg>.7&&Math.random()<pg-.4)S.time.delayedCall(1300,()=>S.fight&&S.stage===1&&S.spruch(fast,ls[2]))}
       if(S.t1<=0){S.endStage1();return}}
     if(S.stage===2){S.call+=dt*2.2;if(S.call>=100){S.callFail();return}S.b.x=330+Math.sin(time/900)*24;
-      if(S.atk<=0){S.atk=1.6;S.atkN++;const k=S.atkN%4;
-        if(k===1||k===3)S.spruch(10);
+      if(S.atk<=0){S.atk=1.6;S.atkN++;const k=S.atkN%3;
+        if(k===1)S.spruch(10);
         else if(k===2){for(let i=0;i<2;i++){const s=S.shots.create(S.b.x-20,GROUND-50,'klassenbuch');s.setVelocity(-(90+Math.random()*120),-(170+Math.random()*80));s.setAngularVelocity(-300);s.body.setSize(12,8)}S.say('Das kommt ins Klassenbuch!',1000);snd(250,.15,'square',.05,-100)}
-        else{for(let i=0;i<4;i++){const x=60+Math.random()*220;S.time.delayedCall(i*260,()=>{if(!S.fight||S.stage!==2)return;const sh=S.add.rectangle(x,GROUND-1,12,2,0x1d1a17,.35).setDepth(5);const z=S.shots.create(x,-10,'zusatz');z.setVelocity(0,40);z.setAngularVelocity(Phaser.Math.Between(-90,90));z.body.setSize(10,12);z.shadow=sh})}S.say('Zusatzaufgaben!',1000)}}}
+        else{S.atk=2.6;S.rainWarn()}}}
     if(S.stage===3){S.check+=dt*(100/38);if(S.check>=100){S.hwFail();return}
       S.b.x=330-(330-128)*(S.check/100);S.b.setFlipX(true);
       S.spawnT-=dt;if(S.spawnT<=0){S.spawnT=.9;if(S.words.length<7)S.spawnWord()}
@@ -168,7 +193,7 @@ class Becker extends Phaser.Scene{
           w.destroy();continue}
         if(w.life<=0){S.words.splice(S.words.indexOf(w),1);w.destroy()}}}
     for(const t of S.bubbles.slice()){t.x+=t.vx*dt;const tb=Phaser.Geom.Rectangle.Inflate(t.getBounds(),-3,-1);
-      if(S.inv<=0&&Phaser.Geom.Intersects.RectangleToRectangle(pr,tb)){S.hurt();t.setBackgroundColor('#ff6b5e');S.bubbles.splice(S.bubbles.indexOf(t),1);S.tweens.add({targets:t,alpha:0,y:t.y-10,duration:400,onComplete:()=>t.destroy()});continue}
+      if(S.inv<=0&&Phaser.Geom.Intersects.RectangleToRectangle(pr,tb)){S.hurt();if(!S.fight||!t.active)break;t.setBackgroundColor('#ff6b5e');S.bubbles.splice(S.bubbles.indexOf(t),1);S.tweens.add({targets:t,alpha:0,y:t.y-10,duration:400,onComplete:()=>t.destroy()});continue}
       if(tb.right<0){t.destroy();S.bubbles.splice(S.bubbles.indexOf(t),1)}}
     for(const s of S.shots.getChildren())if(s.shadow&&s.y>GROUND-4){s.shadow.destroy();s.shadow=null}
   }
@@ -178,7 +203,7 @@ class Becker extends Phaser.Scene{
     const late=S.gsec>600;S.tTime.setText(fmt(S.gsec)).setColor(late?'#ff6b5e':'#fff');S.tBell.setText(late?'ZU SPÄT!':'KLINGEL 08:00');
     if(!S.fight)return;
     g.fillStyle(0x1d1a17,.85).fillRect(GW/2-110,24,220,24);g.fillStyle(0x444444);
-    if(S.stage===1){S.tBars.setText(`STUFE 1/3: AUSWEICHEN!   ${Math.max(0,Math.ceil(S.t1))} S`);g.fillRect(GW/2-106,36,212,6);g.fillStyle(0x5ab8e6).fillRect(GW/2-106,36,212*Math.max(0,S.t1)/20,6)}
+    if(S.stage===1){S.tBars.setText(`STUFE 1/3: AUSWEICHEN!   ${Math.max(0,Math.ceil(S.t1))} S`);g.fillRect(GW/2-106,36,212,6);g.fillStyle(0x5ab8e6).fillRect(GW/2-106,36,212*Math.max(0,S.t1)/BK_T1,6)}
     if(S.stage===2){S.tBars.setText('STUFE 2/3: ÜBERZEUGT     ELTERN-ANRUF');g.fillRect(GW/2-106,36,100,6).fillRect(GW/2+6,36,100,6);g.fillStyle(0x3fd16b).fillRect(GW/2-106,36,S.conv,6);g.fillStyle(S.call>75?(Math.floor(time/150)%2?0xe33333:0xffd23f):0xffd23f).fillRect(GW/2+6,36,Math.min(100,S.call),6)}
     if(S.stage===3){S.tBars.setText(`STUFE 3/3: HAUSAUFGABE ${S.hw}/6   BECKER KOMMT`);g.fillRect(GW/2-106,36,100,6).fillRect(GW/2+6,36,100,6);g.fillStyle(0x3fd16b).fillRect(GW/2-106,36,100*S.hw/6,6);g.fillStyle(S.check>75?0xe33333:0xffd23f).fillRect(GW/2+6,36,Math.min(100,S.check),6)}
   }

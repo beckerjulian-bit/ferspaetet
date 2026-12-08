@@ -1,4 +1,4 @@
-// Zu spät! – Kapitel 1: Wilhelmstraße
+// FERspätet! – Kapitel 1: Wilhelmstraße
 // Szene `Level` (Jump'n'Run). Andere Szenen leihen sich Methoden von Level.prototype, deshalb wird diese Datei früh geladen.
 
 function makeTextures(sc){
@@ -9,6 +9,13 @@ function makeTextures(sc){
   pix(sc,'p_jump',[...HEAD,...BODY,...LEGS.jump],P);
   pix(sc,'p_throw',[...HEAD,...BODYT,...LEGS.idle],P);
   pix(sc,'p_hurt',[...HEAD.map(r=>r.replace('k','w')),...BODY,...LEGS.jump],P);
+  // Hausmeister (erfundene Figur, blickt nach links): Schirmmütze, Schnurrbart, blauer Arbeitsanzug, Schlüsselbund
+  const HM=['....cccccc....','...cccccccc...','.ccccccccccc..','....ssssss....','...sessssss...','....ssssss....','...mmmssss....','....ssssss....','.....ssss.....',
+    '...oooooooo...','..oooooooooo..','..oOooooooOo..','..oOooooooOo..','..sOooooooOs..','..soooooooos..','...oyyoooo....','...oyyoooo....','...oooooooo...'];
+  const HMP={c:'#2f4a6e',s:'#f2c6a0',e:'#1d1a17',m:'#6b4528',o:'#4a6a8a',O:'#35506c',y:'#ffd23f',k:'#1d1a17'};
+  pix(sc,'hm1',[...HM,'...ooo..ooo...','...ooo..ooo...','...ooo..ooo...','..kkkk.kkkk...'],HMP);
+  pix(sc,'hm2',[...HM,'...ooo.ooo....','..ooo...ooo..','..ooo....ooo..','.kkkk....kkkk.'],HMP);
+  pix(sc,'hm_key',[...HM.map((r,i)=>i===12?'yysOooooooOo..':i===13?'..sOooooooOs..':r),'...ooo..ooo...','...ooo..ooo...','...ooo..ooo...','..kkkk.kkkk...'],HMP);
   // Frühaufsicht (blickt nach links)
   pix(sc,'boss',['.....mmmmmmm......','....mmmmmmmmm.....','....mmwmmwmmm.....','...gsssssssgg.....','...gkksskkkgg.....','...gsksssksgg.....','...gsssssssgg.....','...gsskkkssgg.....','....sssssss.......','...rrrrrrrrr......','..ccccccccccc.....','ssccccccccccc.....','sscccccccccccc....','..cccccccccccc....','..ccccrccccccc....','..cccccccccccc....','..ccccrccccccc....','..cccccccccccc....','..cccccccccccc....','..ccccrccccccc....','..cccccccccccc....','..CCCCCCCCCCCC....','...pppp..pppp.....','...pppp..pppp.....','...pppp..pppp.....','..kkkkk.kkkkk.....'],{m:'#2bb3a3',w:'#f4f4f4',g:'#c9c9c9',s:'#f2c6a0',k:'#1d1a17',r:'#d9473b',c:'#7a3b8f',C:'#5a2a6b',p:'#2a2f45'});
   pix(sc,'bclock',['...kkkkk...','..kwwwwwk..','.kwwwkwwwk.','kwwwwkwwwwk','kwwwwkwwwwk','kwwwwkkkwwk','kwwwwwwwwwk','kwwwwwwwwwk','.kwwwwwwwk.','..kwwwwwk..','...kkkkk...'],{k:'#1d1a17',w:'#fffbe8'});
@@ -86,6 +93,15 @@ function makeTextures(sc){
     c.fillStyle='#1d1a17';c.fillRect(168,70,70,12);mt(c,'BACKTHEKE',170,73,'#ffd23f');c.fillStyle='#ffe9c4';c.fillRect(170,84,66,18);for(let k=0;k<6;k++){c.fillStyle=k%2?'#d99a4e':'#c47f35';c.fillRect(173+k*11,90,8,5)}
     c.fillStyle='#8a96a3';for(let k=0;k<5;k++)c.fillRect(208+k*7,98,6,12)});
   canv(sc,'busch',48,14,c=>{c.fillStyle='#6e6a66';c.fillRect(0,10,48,4);const r=rng(4);for(let i=0;i<60;i++){c.fillStyle=r()<.5?'#3f7a3a':'#4f9a4a';c.fillRect(2+Math.floor(r()*42),2+Math.floor(r()*8),3,3)}c.fillStyle='#fff';for(let i=0;i<10;i++)c.fillRect(2+Math.floor(r()*42),2+Math.floor(r()*3),3,1)});
+  // Werbeplakate: Geflügelrolle und Energy Drink im Angebot (ohne Logo, nur Schrift)
+  const ad=(key,img,l1,l2,price,bg)=>canv(sc,key,56,40,c=>{c.imageSmoothingEnabled=false;c.fillStyle='#1d1a17';c.fillRect(0,0,56,40);c.fillStyle=bg;c.fillRect(1,1,54,38);
+    c.fillStyle='#d9473b';c.fillRect(1,1,54,8);mt(c,'ANGEBOT!',12,2,'#ffd23f');
+    const im=sc.textures.get(img).getSourceImage();c.drawImage(im,4,12,im.width*2,im.height*2);
+    mt(c,l1,img==='roll'?4:20,img==='roll'?28:13,'#1d1a17');if(l2)mt(c,l2,img==='roll'?4:20,img==='roll'?34:19,'#1d1a17');
+    c.fillStyle='#ffd23f';c.beginPath();c.arc(44,img==='roll'?18:30,9,0,7);c.fill();mt(c,price,36,img==='roll'?16:28,'#d9473b')});
+  ad('ad_roll','roll','GEFLÜGELROLLE','','1,99','#fffbe8');
+  ad('ad_drink','drink','ENERGY','DRINK','0,99','#e8f6ff');
+  makeTexturesFenster(sc);
   // Sparkasse
   canv(sc,'spk',170,140,c=>{c.fillStyle='#9a4a3a';c.fillRect(0,40,170,100);c.fillStyle='#7e3a2e';for(let y=42;y<140;y+=3){c.fillRect(0,y,170,1);for(let x=(y%2)*4;x<170;x+=8)c.fillRect(x,y-2,1,2)}
     c.fillStyle='#3a3f48';c.beginPath();c.moveTo(0,44);c.lineTo(22,8);c.lineTo(148,8);c.lineTo(170,44);c.fill();c.fillStyle='#a0503a';c.fillRect(40,10,90,30);c.fillStyle='#3a3f48';c.fillRect(64,12,40,22);c.fillStyle='#fff';c.fillRect(20,6,130,3);c.fillRect(0,42,170,2);
@@ -119,6 +135,8 @@ function makeTextures(sc){
 }
 
 // Strasse: Gebaeude von links nach rechts
+const K1_START=360;   // 07:56 Uhr: knapp, damit sich die Uhren lohnen
+function restT(g){const r=Math.round(600-g);if(r<=0)return 'Oh nein, schon '+fmt(g).slice(0,5)+'. Ich bin eh schon zu spät …';if(r<60)return 'Oh, ich habe noch '+r+' Sekunden.';const m=Math.floor(r/60);return 'Oh, ich habe noch '+(m===1?'eine Minute':m+' Minuten')+'.'}
 const STREET=[
  {t:'tunnel',x:0,n:5},
  {t:'house',x:480,col:'#efe9dc',sign:'KIOSK',board:'#2f6fd6'},
@@ -172,7 +190,7 @@ const ICE=[[1960,2120],[4680,4900]];
 class Level extends Phaser.Scene{
   constructor(){super('level')}
   create(){
-    const S=this;S.gsec=0;S.hp=3;S.lostHp=0;S.hasRoll=false;S.clocks=0;S.thrown=0;S.energy=0;S.riding=false;S.battery=0;S.inv=0;S.cd=0;S.coyote=0;S.jbuf=0;S.face=1;S.cp=40;S.dialog=null;S.paused=false;S.boss=null;S.arena=false;S.done=false;S.runT=0;S.prevJump=false;S.prevThrow=false;S.breath=0;S.dbox=null;S.spkTalk=false;S.kasseDone=false;S.kasseHint=false;S.bonus=0;S.secretFound=false;S.typeEv=null;S.bubEv=null;S.atkN=0;S.bossOn=false;window.__zsPaused=false;
+    const S=this;S.gsec=K1_START;S.hp=3;S.lostHp=0;S.hasRoll=false;S.clocks=0;S.thrown=0;S.energy=0;S.riding=false;S.battery=0;S.inv=0;S.cd=0;S.coyote=0;S.jbuf=0;S.face=1;S.cp=40;S.dialog=null;S.paused=false;S.boss=null;S.arena=false;S.done=false;S.runT=0;S.prevJump=false;S.prevThrow=false;S.breath=0;S.dbox=null;S.spkTalk=false;S.kasseDone=false;S.kasseHint=false;S.bonus=0;S.secretFound=false;S.typeEv=null;S.bubEv=null;S.atkN=0;S.bossOn=false;window.__zsPaused=false;
     S.add.image(0,0,'sky').setOrigin(0).setScrollFactor(0);
     S.far=S.add.tileSprite(0,96,GW,120,'far').setOrigin(0).setScrollFactor(0);
     S.solids=S.physics.add.staticGroup();S.oneway=S.physics.add.staticGroup();
@@ -194,6 +212,8 @@ class Level extends Phaser.Scene{
     S.add.image(1330,GROUND,'bushalt').setOrigin(0,1);oneRect(1330,GROUND-50,48);
     S.add.image(5330,GROUND,'busch').setOrigin(0,1);
     S.add.image(4812,GROUND,'bushalt').setOrigin(0,1);S.add.image(5352,GROUND,'schild').setOrigin(0,1);
+    // Bewohner in den Fenstern (erscheinen, wenn man vorbeikommt)
+    S.makeResidents();
     // Boden mit Luecken
     let x0=0;const segs=[];for(const [a,b] of GAPS){segs.push([x0,a]);x0=b}segs.push([x0,WORLD]);
     for(const [a,b] of segs){S.add.tileSprite(a,GROUND,b-a,32,'pave').setOrigin(0);solidRect(a,GROUND,b-a,40)}
@@ -256,15 +276,15 @@ class Level extends Phaser.Scene{
     S.snow=[];const sg=S.add.graphics().setScrollFactor(0).setDepth(30);S.snowG=sg;const r=rng(11);for(let i=0;i<70;i++)S.snow.push({x:r()*GW,y:r()*GH,v:12+r()*20,d:r()*6.28,s:r()<.2?2:1});
     S.puffs=S.add.group();
     S.makeHud();S.makeInput();
-    S.startDialog([['', 'Montag, 7:50 Uhr. Minus 4 Grad.'],['', 'Wecker überhört. Schon wieder. Um 8:00 Uhr klingelt es.'],['DU','Okay: durch die Unterführung, über die Wilhelmstraße, an der Sparkasse vorbei, und dahinter ist schon die Schule.'],['DU','Zehn Minuten. Das schaff ich!']],()=>play('street'));
-    S.events.once('shutdown',()=>{clearInterval(songTimer)});
+    S.startDialog([['', 'Montag, 7:56 Uhr. Minus 4 Grad.'],['', 'Wecker überhört. Schon wieder. Um 8:00 Uhr klingelt es.'],['DU','Okay: durch die Unterführung, über die Wilhelmstraße, an der Sparkasse vorbei, und dahinter ist schon die Schule.'],['DU','Vier Minuten. Das wird knapp!'],['','Jede Uhr unterwegs bringt dir 20 Sekunden zurück. Sammel sie ein!']],()=>play('street'));
+    S.events.once('shutdown',()=>{clearInterval(songTimer);S.updHum(true)});
   }
   // ---------- HUD ----------
   makeHud(){
     const S=this,T=(x,y,s,sz=8,col='#fff')=>S.add.text(x,y,s,{fontFamily:F,fontSize:sz+'px',color:col}).setScrollFactor(0).setDepth(50);
     S.hud=S.add.graphics().setScrollFactor(0).setDepth(49);
     S.hearts=[0,1,2].map(i=>S.add.image(8+i*10,8,'heart').setOrigin(0).setScrollFactor(0).setDepth(50));
-    S.tTime=T(GW-8,6,'07:50:00',8).setOrigin(1,0);S.tBell=T(GW-8,17,'KLINGEL 08:00',5,'#ffd23f').setOrigin(1,0);
+    S.tTime=T(GW-8,6,fmt(K1_START),8).setOrigin(1,0);S.tBell=T(GW-8,17,'KLINGEL 08:00',5,'#ffd23f').setOrigin(1,0);
     S.iRoll=S.add.image(42,7,'roll').setOrigin(0).setScrollFactor(0).setDepth(50).setAlpha(.25);
     S.tBat=T(64,8,'',5,'#3fd16b');
     S.btnM=T(GW/2-14,5,'♪',8);S.btnP=T(GW/2+4,5,'II',8);
@@ -325,7 +345,7 @@ class Level extends Phaser.Scene{
     if(t==='drink'){S.energy=7;S.msg('ENERGY DRINK! TURBO!');snd(400,.3,'sawtooth',.06,600)}
     if(t==='roll'){S.hasRoll=true;S.hp=3;S.iRoll.setAlpha(1);S.msg('GEFLÜGELROLLE! NERVEN VOLL',1800);[523,659,784,1046].forEach((f,i)=>snd(f,.12,'square',.06,0,i*.09))}
     if(t==='bat'){if(S.riding){S.battery=Math.min(100,S.battery+40);S.msg('AKKU +40%')}else S.msg('AKKU? IRGENDWO STEHT DOCH EIN SCOOTER …',1800);snd(780,.15,'triangle',.08,400)}
-    if(t==='scooter'){S.riding=true;S.battery=100;S.foundEgg=true;S.msg('EASTER EGG: E-SCOOTER!',2200);snd(300,.4,'sawtooth',.05,500);[784,988,1175,1568].forEach((f,i)=>snd(f,.1,'square',.05,0,.3+i*.08))}
+    if(t==='scooter'){S.riding=true;S.battery=100;S.foundEgg=true;S.msg('EASTER EGG: E-SCOOTER!',2200);S.scooterSound()}
   }
   touchEnemy(e){
     const S=this,p=S.p;if(e.fled)return;
@@ -340,7 +360,7 @@ class Level extends Phaser.Scene{
   }
   knockout(){
     const S=this;S.hp=3;S.gsec+=45;S.msg('NERVEN WEG! +45 S',1600);
-    if(S.arena){S.resetBoss();return}
+    if(S.arena){if(S.bstage===2)S.resetHaus();else S.resetBoss();return}
     S.riding=false;S.p.setPosition(S.cp,GROUND-30);S.p.setVelocity(0,0);
   }
   poof(pl){this.spark(pl.x,pl.y,0xffffff);pl.destroy()}
@@ -356,10 +376,12 @@ class Level extends Phaser.Scene{
     const S=this;S.arena=true;S.riding=false;S.cp=ARENA+40;
     S.cameras.main.stopFollow();S.cameras.main.setBounds(ARENA,0,GW,GH);S.cameras.main.pan(ARENA+GW/2,GH/2,600,'Sine.easeInOut');
     S.wall=S.add.rectangle(ARENA-4,GROUND-100,8,200);S.physics.add.existing(S.wall,true);S.physics.add.collider(S.p,S.wall);
+    S.wall2=S.add.rectangle(ARENA+GW+4,GROUND-100,8,200);S.physics.add.existing(S.wall2,true);S.physics.add.collider(S.p,S.wall2);
     const b=S.physics.add.sprite(ARENA+318,GROUND,'boss').setOrigin(.5,1).setScale(2).setDepth(8);b.body.setAllowGravity(false);b.body.setImmovable(true);b.body.setSize(14,26).setOffset(2,0);S.boss=b;
     S.bclock=S.add.image(b.x-38,GROUND-34,'bclock').setDepth(9).setScale(2);
     S.physics.add.overlap(b,S.planes,(x1,x2)=>S.hitBoss(x1===b?x2:x1));
-    S.physics.add.overlap(S.p,b,()=>S.hurt());
+    S.physics.add.overlap(S.p,b,()=>S.bossTouch());
+    S.bwarn=S.add.text(0,0,'!',{fontFamily:F,fontSize:'16px',color:'#ffd23f',stroke:'#1d1a17',strokeThickness:4}).setOrigin(.5,1).setDepth(41).setVisible(false);
     S.doorG=S.add.graphics().setDepth(7);S.bubble=S.add.text(0,0,'',{fontFamily:F,fontSize:'6px',color:'#1d1a17',backgroundColor:'#fff',padding:{x:3,y:3}}).setOrigin(.5,1).setDepth(40).setVisible(false);
     S.arrival=S.gsec;const late=S.gsec>600,mins=Math.ceil((S.gsec-600)/60);
     S.doorMax=late?60:75;
@@ -368,31 +390,91 @@ class Level extends Phaser.Scene{
       ['FRÜHAUFSICHT',late?`Na, wen haben wir denn da? Es ist ${fmt(S.gsec).slice(0,5)} Uhr. Das sind ${mins} ${mins===1?'Minute':'Minuten'} zu spät!`:`Na, wen haben wir denn da? ${fmt(S.gsec).slice(0,5)} Uhr. Knapp, aber ich hab dich im Blick!`],
       late?['FRÜHAUFSICHT','Ohne gute Entschuldigung kommst du hier nicht rein. Die Tür geht gleich zu!']:['FRÜHAUFSICHT','So knapp? Wer kurz vor der Klingel angehetzt kommt, muss mir erst mal erklären, warum. Die Tür geht gleich zu!'],
       late?['DU','Kein Problem. Ich hab Entschuldigungen. Ganz viele!']:['DU','Kein Problem. Ich hab Erklärungen. Ganz viele!'],
-      ['','BOSSKAMPF: Schieß ihr deine Erklärungen als Sprechblasen entgegen (B), bevor die Tür zu ist!']],()=>{S.resetBoss(true);play('boss')});
+      ['','BOSSKAMPF: Schieß ihr deine Erklärungen als Sprechblasen entgegen (B), bevor die Tür zu ist!'],['','Achtung: Bei „!“ macht sie einen KONTROLLGANG quer über den Platz. Spring über sie drüber!']],()=>{S.resetBoss(true);play('boss')});
   }
   resetBoss(first){
-    const S=this;S.conv=0;S.door=S.doorMax;S.atk=1.4;S.phase=1;S.shots.clear(true,true);S.hp=3;S.inv=1;
+    const S=this;S.bstage=1;if(S.hm)S.hm.setVisible(false).setPosition(ARENA+430,GROUND);if(S.hbub)S.hbub.setVisible(false);S.conv=0;S.door=S.doorMax;S.atk=1.4;S.phase=1;S.shots.clear(true,true);S.hp=3;S.inv=1;
     S.p.setPosition(ARENA+40,GROUND-20);S.p.setVelocity(0,0);S.bossOn=true;S.tBoss.setVisible(true);
+    S.boss.setPosition(ARENA+318,GROUND).setVelocity(0,0).setFlipX(false);S.bm={mode:'idle',t:3.5,dir:-1,block:false,bt:2.5};S.atkN=0;if(S.bwarn)S.bwarn.setVisible(false);
     if(!first)S.msg('NOCHMAL!',1200);
   }
   hitBoss(pl){
-    const S=this;if(!S.bossOn)return;S.poof(pl);S.conv=Math.min(100,S.conv+(S.energy>0?8:6));S.boss.setTintFill(0xffffff);S.time.delayedCall(80,()=>S.boss&&S.boss.clearTint());snd(520,.06,'square',.05,200);
+    const S=this;if(!S.bossOn)return;
+    if(S.bstage===2){S.poof(pl);if(Math.random()<.3)S.say(Phaser.Utils.Array.GetRandom(['Nicht mich! Den Hausmeister!','Ich bin schon überzeugt!','Daneben!']),900);return}
+    const face=S.boss.flipX?1:-1,vx=pl.body?pl.body.velocity.x:0,front=Math.sign(vx||-face)===-face;S.poof(pl);
+    if(S.bm.block&&front&&S.bm.mode==='idle'){snd(240,.08,'square',.05,-80);if(!S.blkMsg||S.time.now-S.blkMsg>900){S.blkMsg=S.time.now;S.msg('ABGEBLOCKT! VON HINTEN WERFEN!',900)}return}
+    S.conv=Math.min(100,S.conv+(S.energy>0?4:3)*(front?1:2));if(!front&&Math.random()<.5)S.say(Phaser.Utils.Array.GetRandom(['Hey, von hinten?!','Wo bist du denn jetzt?','Moment mal!']),900);S.boss.setTintFill(0xffffff);S.time.delayedCall(80,()=>S.boss&&S.boss.clearTint());snd(520,.06,'square',.05,200);
     if(Math.random()<.3)S.say(Phaser.Utils.Array.GetRandom(['Das glaub ich nicht!','Stau? Jeden Tag Stau?','Und die Geflügelrolle?','Pünktlichkeit ist eine Tugend!','Die Uhr lügt nicht!']));
     if(S.conv>=50&&S.phase===1){S.phase=2;S.say('JETZT REICHT\'S!');S.cameras.main.shake(200,.01)}
-    if(S.conv>=100)S.winBoss();
+    if(S.conv>=100)S.startHaus();
   }
   say(s,ms=1300){const S=this;S.bubble.setText(s).setPosition(S.boss.x,S.boss.y-58).setVisible(true);if(S.bubEv)S.bubEv.remove();S.bubEv=S.time.delayedCall(ms,()=>S.bubble.setVisible(false))}
   bossAttack(){
     const S=this,b=S.boss;
-    if(S.atkN=(S.atkN||0)+1,S.atkN%2){const n=S.phase===1?3:5;for(let i=0;i<n;i++){const s=S.shots.create(b.x-30,GROUND-40,'zeiger');s.kind='hand';s.setVelocity(-(90+Math.random()*120),-(150+Math.random()*90));s.setAngularVelocity(-400);s.body.setSize(8,3)}snd(300,.15,'square',.05,-100);S.say(S.phase===1?'Zeiger-Wurf!':'Zeiger-Sturm!',900)}
-    else{const mk=(d)=>S.time.delayedCall(d,()=>{const w=S.shots.create(b.x-24,GROUND-6,'welle');w.kind='wave';w.body.setAllowGravity(false);w.setVelocityX(S.phase===1?-140:-175);w.setOrigin(.5,1);w.body.setSize(6,10);snd(180,.4,'sawtooth',.05,-60)});mk(0);if(S.phase===2)mk(650);S.say('WIE SPÄT IST ES?!',1000)}
-    if(S.phase===2&&Math.random()<.4){S.tweens.add({targets:b,x:b.x-90,duration:500,yoyo:true,ease:'Quad.easeInOut'})}
+    const d=b.flipX?1:-1;
+    if(S.atkN=(S.atkN||0)+1,S.atkN%2){const n=S.bstage===2?2:S.phase===1?3:5;for(let i=0;i<n;i++){const s=S.shots.create(b.x+d*30,GROUND-40,'zeiger');s.kind='hand';s.setVelocity(d*(90+Math.random()*120),-(150+Math.random()*90));s.setAngularVelocity(d*400);s.body.setSize(8,3)}snd(300,.15,'square',.05,-100);S.say(S.phase===1?'Zeiger-Wurf!':'Zeiger-Sturm!',900)}
+    else{const mk=(d)=>S.time.delayedCall(d,()=>{const w=S.shots.create(b.x+d*24,GROUND-6,'welle');w.kind='wave';w.body.setAllowGravity(false);w.setFlipX(d>0);w.setVelocityX(d*(S.phase===1?140:175));w.setOrigin(.5,1);w.body.setSize(6,10);snd(180,.4,'sawtooth',.05,-60)});mk(0);if(S.phase===2)mk(650);S.say('WIE SPÄT IST ES?!',1000)}
+  }
+  bossTouch(){
+    const S=this;if(!S.bossOn||S.inv>0)return;const b=S.boss;S.hurt();
+    // Rempler: man wird über sie hinweggeschubst, damit man nie an der Wand festklemmt
+    // man wird über sie hinweg zur freien Seite geschubst (nie an der Wand festklemmen), sie bleibt kurz stehen
+    const over=b.x<ARENA+GW/2?1:-1;S.p.setVelocity(over*175,-340);S.knockT=.6;
+    b.setVelocityX(0).setAngle(0);S.atk=Math.max(S.atk,1.2);S.say('Pass doch auf!',900);
+    // Stufe 2: sie geht danach zurück an die linke Wand, statt neben dem Spieler stehen zu bleiben
+    if(S.bstage===2&&b.x>ARENA+40){S.bm.mode='walk';S.bm.dir=-1;S.bm.to=ARENA+34;S.inv=Math.max(S.inv,1.8)}else{S.bm.mode='idle';S.bm.t=1.8}
+  }
+  // Kontrollgang: Ankündigung mit „!“, dann läuft sie quer über den Platz auf die Seite des Spielers – drüberspringen!
+  bossMove(dt,time){
+    const S=this,b=S.boss,bm=S.bm,pdir=S.p.x>b.x?1:-1;
+    if(bm.mode==='idle'){b.setVelocityX(0);if((pdir>0)!==b.flipX){bm.tt=(bm.tt||0)+dt;if(bm.tt>(S.phase===1?1.1:.7)){b.setFlipX(pdir>0);bm.tt=0;S.say('Ah, da bist du!',700)}}else bm.tt=0;bm.t-=dt;bm.bt-=dt;
+      if(bm.bt<=0){bm.block=!bm.block;bm.bt=bm.block?(S.phase===1?1.6:2.2):1.8+Math.random()*1.4;if(bm.block){S.say('HALT! STOPPUHR!',900);snd(880,.05,'square',.04)}}
+      if(bm.t<=0){bm.mode='warn';bm.block=false;bm.t=S.phase===1?.9:.7;bm.dir=S.bstage===2?1:pdir;S.say('KONTROLLGANG!',900);snd(1200,.06,'square',.04);snd(1200,.06,'square',.04,0,.15)}}
+    else if(bm.mode==='warn'){bm.t-=dt;b.setFlipX(bm.dir>0);S.bwarn.setPosition(b.x,b.y-60).setVisible(Math.floor(time/120)%2===0);
+      if(bm.t<=0){bm.mode='walk';S.bwarn.setVisible(false);bm.to=bm.dir<0?ARENA+24:(S.bstage===2?ARENA+330:ARENA+360)}}
+    else if(bm.mode==='walk'){b.setVelocityX(bm.dir*(S.phase===1?110:145));b.setAngle(Math.sin(time/70)*4);
+      if(bm.dir<0?b.x<=bm.to:b.x>=bm.to){b.setVelocityX(0);b.setAngle(0);
+        // Stufe 2: sie geht danach gleich wieder zurück an die linke Wand (hinter den Spieler)
+        if(S.bstage===2&&bm.dir>0){bm.mode='walk';bm.dir=-1;bm.to=ARENA+34;S.say('Und wieder zurück!',800);return}
+        bm.mode='idle';bm.t=S.bstage===2?4.5:S.phase===1?3:2.1;S.atk=Math.min(S.atk,.6)}}
+  }
+  // ---------- Stufe 2: Der Hausmeister will die Glastür abschließen ----------
+  startHaus(){
+    const S=this;S.bossOn=false;S.shots.clear(true,true);S.boss.setVelocityX(0).setAngle(0);S.bwarn.setVisible(false);S.tBoss.setVisible(false);play(null);snd(784,.1,'square',.05);snd(988,.15,'square',.05,0,.1);
+    S.startDialog([['FRÜHAUFSICHT','Na gut … Moment mal! HERR HAUSMEISTER! Sie wollten doch um acht abschließen!'],['HAUSMEISTER','Jawoll! Anweisung von oben: Punkt acht ist die Tür zu. *klimper*'],['DU','Nein, nein, nein! Ich hab noch mehr Erklärungen!'],
+      ['','STUFE 2: Halte den Hausmeister mit Erklärungen von der Glastür fern, bevor er abschließt! Jeder Treffer schiebt ihn zurück.'],['','Die Frühaufsicht wirft von hinten weiter und macht Kontrollgänge hin und zurück. Spring zweimal über sie drüber!']],()=>{S.resetHaus(true);play('boss')});
+  }
+  resetHaus(first){
+    const S=this;S.bstage=2;S.conv2=0;S.lock=0;S.phase=1;S.atk=2;S.shots.clear(true,true);S.hp=3;S.inv=1;S.bossOn=true;S.tBoss.setVisible(true);
+    S.p.setPosition(ARENA+130,GROUND-20);S.p.setVelocity(0,0);S.boss.setPosition(ARENA+34,GROUND).setVelocity(0,0).setFlipX(true).setAngle(0);S.bm={mode:'idle',t:5,dir:1,block:false,bt:99};
+    if(!S.hm){const h=S.physics.add.sprite(0,GROUND,'hm1').setOrigin(.5,1).setScale(2).setDepth(8);h.body.setAllowGravity(false);h.body.setImmovable(true);h.body.setSize(10,26).setOffset(2,0);S.hm=h;
+      S.physics.add.overlap(h,S.planes,(x1,x2)=>S.hitHaus(x1===h?x2:x1));S.physics.add.overlap(S.p,h,()=>{if(S.bossOn&&S.inv<=0){S.hurt();S.p.setVelocity(-170,-300);S.knockT=.5}});
+      S.hbub=S.add.text(0,0,'',{fontFamily:F,fontSize:'6px',color:'#1d1a17',backgroundColor:'#fff',padding:{x:3,y:3}}).setOrigin(.5,1).setDepth(40).setVisible(false)}
+    S.hm.setVisible(true).setPosition(ARENA+400,GROUND).setTexture('hm1');S.hm.stun=0;S.hm.jt=0;
+    if(!first)S.msg('NOCHMAL!',1200);
+  }
+  hsay(s,ms=1100){const S=this;S.hbub.setText(s).setPosition(Phaser.Math.Clamp(S.hm.x,ARENA+60,ARENA+GW-60),GROUND-62).setVisible(true);if(S.hbEv)S.hbEv.remove();S.hbEv=S.time.delayedCall(ms,()=>S.hbub.setVisible(false))}
+  hitHaus(pl){
+    const S=this;if(!S.bossOn||S.bstage!==2||!pl.active)return;S.poof(pl);S.conv2=Math.min(100,S.conv2+(S.energy>0?4:3));S.lock=Math.max(0,S.lock-5);
+    S.hm.x=Math.min(ARENA+392,S.hm.x+12);S.hm.stun=.45;S.hm.setTintFill(0xffffff);S.time.delayedCall(80,()=>S.hm&&S.hm.clearTint());snd(440,.06,'square',.05,150);
+    if(Math.random()<.45)S.hsay(Phaser.Utils.Array.GetRandom(['Was? Wieso?','Na hör mal!','Ich hab um vier Feierabend!','Eine Geflügelrolle? Echt jetzt?','Dein Problem, nicht meins!','Hm. Erzähl weiter …']));
+    if(S.conv2>=100)S.winBoss();
+  }
+  updHaus(dt,time){
+    const S=this,h=S.hm,door=ARENA+300;
+    if(h.stun>0){h.stun-=dt;h.setTexture('hm1');return}
+    if(h.x>door+2){h.x-=36*dt;h.setTexture(Math.floor(time/200)%2?'hm1':'hm2')}
+    else{h.setTexture('hm_key');S.lock=Math.min(100,S.lock+dt*14);h.jt-=dt;if(h.jt<=0){h.jt=.45;snd(1600+Math.random()*400,.04,'square',.03);snd(1900,.03,'square',.03,0,.06)}
+      if(S.lock>=60&&!S.lockWarn){S.lockWarn=true;S.hsay('Gleich hab ich den richtigen Schlüssel …',1300)}
+      if(S.lock>=100){S.bossOn=false;S.shots.clear(true,true);S.boss.setVelocityX(0).setAngle(0);S.bwarn.setVisible(false);S.lockWarn=false;
+        S.startDialog([['HAUSMEISTER','*klick* So. Abgeschlossen. Ordnung muss sein.'],['','Nochmal! Halte ihn mit Erklärungen von der Tür weg.']],()=>S.resetHaus())}}
   }
   winBoss(){
-    const S=this;S.bossOn=false;S.done=true;S.shots.clear(true,true);S.tBoss.setVisible(false);play(null);[523,659,784,1046,784,1046].forEach((f,i)=>snd(f,.15,'square',.06,0,i*.12));
-    S.startDialog([['FRÜHAUFSICHT','… Na gut. Das waren genug Entschuldigungen für eine ganze Woche.'],['FRÜHAUFSICHT','Aber ab ins Sekretariat, und zwar zügig! Du weißt ja nicht mal, wo du Unterricht hast.'],['DU','(Stimmt. Und ohne Handy kein Untis …)']],()=>{
+    const S=this;S.bossOn=false;S.done=true;S.shots.clear(true,true);S.tBoss.setVisible(false);S.boss.setVelocityX(0).setAngle(0);S.bwarn.setVisible(false);play(null);[523,659,784,1046,784,1046].forEach((f,i)=>snd(f,.15,'square',.06,0,i*.12));
+    if(S.hm){S.hm.setTexture('hm1');S.hbub.setVisible(false)}
+    S.startDialog([...(S.hm?[['HAUSMEISTER','… Na gut. Ich schließ in fünf Minuten ab. Aber nur, weil heute Montag ist.']]:[]),['FRÜHAUFSICHT','… Na gut. Das waren genug Entschuldigungen für eine ganze Woche.'],['FRÜHAUFSICHT','Aber ab ins Sekretariat, und zwar zügig! Du weißt ja nicht mal, wo du Unterricht hast.'],['DU','(Stimmt. Und ohne Handy kein Untis …)']],()=>{
       try{const b=JSON.parse(localStorage.getItem('zs-k1')||'null');if(!b||S.arrival<b)localStorage.setItem('zs-k1',JSON.stringify(S.arrival))}catch(e){}
-      S.registry.set('k1',{arrival:S.arrival,time:S.gsec,roll:S.hasRoll});const pts=Math.max(0,1000+S.clocks*100+(S.hasRoll?300:0)+(S.foundEgg?300:0)+(S.bonus||0)+(S.pigs||0)*50-S.lostHp*100);addScore(S,1,pts);S.scene.start('end',{ch:1,pts,arrival:S.arrival,roll:S.hasRoll,clocks:S.clocks,thrown:S.thrown,lost:S.lostHp,egg:!!S.foundEgg,pigs:S.pigs,secret:S.secretFound,bonus:S.bonus})});
+      S.registry.set('k1',{arrival:S.arrival,time:S.gsec,roll:S.hasRoll});const pts=Math.max(0,1000+S.clocks*100+(S.hasRoll?300:0)+(S.foundEgg?300:0)+(S.bonus||0)+(S.pigs||0)*50-S.lostHp*100+(S.arrival<=600?400:0));addScore(S,1,pts);S.scene.start('end',{ch:1,pts,arrival:S.arrival,roll:S.hasRoll,clocks:S.clocks,thrown:S.thrown,lost:S.lostHp,egg:!!S.foundEgg,pigs:S.pigs,secret:S.secretFound,bonus:S.bonus})});
   }
   // ---------- Update ----------
   update(time,dms){
@@ -401,14 +483,14 @@ class Level extends Phaser.Scene{
     S.snowG.clear();S.snowG.fillStyle(0xffffff,.9);for(const f of S.snow){if(!S.paused){f.y+=f.v*dt;f.d+=dt;f.x+=Math.sin(f.d)*8*dt-(S.p.body.velocity.x*.02*dt);if(f.y>GH){f.y=-2;f.x=Math.random()*GW}if(f.x<0)f.x+=GW;if(f.x>GW)f.x-=GW}S.snowG.fillRect(f.x|0,f.y|0,f.s,f.s)}
     const inp=S.readInput();
     S.far.tilePositionX=S.cameras.main.scrollX*.25;
-    if(S.dialog||S.paused)return;
+    if(S.dialog||S.paused){S.updHum(true);return}
     const p=S.p,body=p.body;S.gsec+=dt*3;
     const onG=body.blocked.down||body.touching.down;
     S.coyote=onG?.1:S.coyote-dt;
     let sp=105*(S.energy>0?1.45:1)*(S.riding?1.55:1);
-    const dir=(inp.r?1:0)-(inp.l?1:0);if(dir)S.face=dir;
+    S.knockT=Math.max(0,(S.knockT||0)-dt);const dir=S.knockT>0?0:(inp.r?1:0)-(inp.l?1:0);if(dir)S.face=dir;
     const ice=onG&&S.isIce(p.x),k=ice?.035:(onG?.35:.18),f=1-Math.pow(1-k,dt*60);
-    body.velocity.x+=(dir*sp-body.velocity.x)*f;
+    if(!(S.knockT>0))body.velocity.x+=(dir*sp-body.velocity.x)*f;
     const jp=inp.a&&!S.prevJump;S.prevJump=inp.a;S.jbuf=jp?.13:S.jbuf-dt;
     if(onG)S.jumps=0;
     if(S.jbuf>0&&S.coyote>0){body.velocity.y=-(S.riding?375:S.energy>0?345:300);S.coyote=0;S.jbuf=0;S.jumps=1;snd(520,.1,'square',.05,300)}
@@ -418,6 +500,7 @@ class Level extends Phaser.Scene{
     S.cd-=dt;S.inv=Math.max(0,S.inv-dt);S.throwT=(S.throwT||0)-dt;
     if(S.energy>0){S.energy-=dt;p.setTint(Math.floor(time/80)%2?0xbfff9a:0xffffff);if(S.energy<=0)p.clearTint()}
     if(S.riding){S.battery-=3.5*dt;S.tBat.setText('AKKU '+Math.max(0,Math.ceil(S.battery))+'%').setColor(S.battery>30?'#3fd16b':'#f28c28');if(S.battery<=0){S.riding=false;S.msg('AKKU LEER! ZU FUSS WEITER',1800);snd(300,.5,'sawtooth',.08,-200);const d=S.add.image(p.x,GROUND,'scooter').setOrigin(.5,1).setAlpha(.8)}}else S.tBat.setText('');
+    S.updResidents(dt);S.updHum();
     // Animation
     S.runT+=dt*Math.abs(body.velocity.x)/60;
     let key='p_idle';if(!onG)key='p_jump';else if(Math.abs(body.velocity.x)>12&&!S.riding)key=Math.floor(S.runT*3)%2?'p_r1':'p_r2';if(S.throwT>0)key='p_throw';if(S.inv>1.1)key='p_hurt';
@@ -438,18 +521,18 @@ class Level extends Phaser.Scene{
     for(const pl of S.planes.getChildren()){if(S.time.now-pl.t0>1100)pl.destroy();else pl.y+=Math.sin((S.time.now-pl.t0)/80)*.3}
     // Boss
     if(!S.kasseDone&&onG&&p.x>5158&&p.x<5184){if(S.riding)S.enterKasse();else if(!S.kasseHint){S.kasseHint=true;S.msg('DIE TÜR KLEMMT … MIT SCHWUNG VIELLEICHT?',1800)}}
-    if(!S.spkTalk&&p.x>4930){S.spkTalk=true;S.startDialog([['DU','Die Sparkasse! Dahinter ist schon die Schule.'],['DU','Oh, ich habe noch 30 Sekunden.'],['DU','Das müsste reichen, um beim Lidl noch eine Geflügelrolle und einen Energy Drink zu holen!'],['','Schnapp dir Geflügelrolle und Energy Drink beim Lidl, dann düs zur Schule!']])}
+    if(!S.spkTalk&&p.x>4930){S.spkTalk=true;S.startDialog([['DU','Die Sparkasse! Dahinter ist schon die Schule.'],['DU',restT(S.gsec)],['DU',S.gsec<600?'Das müsste reichen, um beim Lidl noch eine Geflügelrolle und einen Energy Drink zu holen!':'Dann kommt es auf eine Geflügelrolle und einen Energy Drink beim Lidl auch nicht mehr an!'],['','Schnapp dir Geflügelrolle und Energy Drink beim Lidl, dann düs zur Schule!']])}
     if(!S.arena&&p.x>ARENA+30)S.startBoss();
     if(S.bossOn){
-      S.door-=dt;S.atk-=dt;if(S.atk<=0){S.atk=S.phase===1?2.3:1.6;S.bossAttack()}
-      S.bclock.setPosition(S.boss.x-38,GROUND-34).setAngle(Math.sin(time/150)*12);
-      for(const s of S.shots.getChildren())if(s.x<ARENA-10)s.destroy();
-      if(S.door<=0){S.bossOn=false;S.shots.clear(true,true);S.startDialog([['FRÜHAUFSICHT','Tür zu! Das war wohl nichts.'],['','Nochmal! Diesmal schneller werfen.']],()=>S.resetBoss())}
+      if(S.bstage===2)S.updHaus(dt,time);else S.door-=dt;S.bossMove(dt,time);if(S.bm.mode==='idle'){S.atk-=dt;if(S.atk<=0){S.atk=S.bstage===2?3.2:S.phase===1?2.3:1.6;S.bossAttack()}}
+      const bd=S.boss.flipX?1:-1,blk=S.bm.block&&S.bm.mode==='idle';S.bclock.setPosition(S.boss.x+bd*(blk?20:38),blk?GROUND-40:GROUND-34).setScale(blk?3:2).setAngle(blk?0:Math.sin(time/150)*12);if(S.bubble.visible)S.bubble.setX(Phaser.Math.Clamp(S.boss.x,ARENA+50,ARENA+GW-50));
+      for(const s of S.shots.getChildren())if(s.x<ARENA-10||s.x>ARENA+GW+10)s.destroy();
+      if(S.door<=0){S.bossOn=false;S.boss.setVelocityX(0).setAngle(0);S.bwarn.setVisible(false);S.shots.clear(true,true);S.startDialog([['FRÜHAUFSICHT','Tür zu! Das war wohl nichts.'],['','Nochmal! Diesmal schneller werfen.']],()=>S.resetBoss())}
     }
     S.drawHud();
   }
   enterKasse(){const S=this;S.kasseDone=true;S.riding=false;S.p.setVelocity(0,0);S.msg('GEHEIMLEVEL!',1200);snd(523,.1);snd(784,.1,'square',.06,0,.1);snd(1046,.2,'square',.06,0,.2);
-    S.time.delayedCall(10,()=>{S.scene.pause();S.scene.launch('kasse')})}
+    S.time.delayedCall(10,()=>{S.updHum(true);S.scene.pause();S.scene.launch('kasse')})}
   onKasse(r){const S=this;S.bonus=(S.bonus||0)+r.points;S.secretFound=true;S.add.image(5150,GROUND,'scooter').setOrigin(.5,1).setAlpha(.9);
     if(r.win){S.hasRoll=true;S.iRoll.setAlpha(1);S.energy=7;S.hp=3;S.gsec=Math.max(0,S.gsec-30);S.msg('GEFLÜGELROLLE + ENERGY DRINK!',2000);S.items.getChildren().forEach(it=>{if(it.type==='roll')it.destroy()})}
     else S.msg('SCOOTER GEPARKT. ZU FUSS WEITER!',1800);
@@ -461,10 +544,100 @@ class Level extends Phaser.Scene{
     const late=S.gsec>600;S.tTime.setText(fmt(S.gsec)).setColor(late?'#ff6b5e':'#fff');S.tBell.setText(late?'ZU SPÄT!':'KLINGEL 08:00');
     const bb=S.bossBar;bb.clear();
     if(S.bossOn||(S.arena&&!S.done)){
-      S.tBoss.setText('ÜBERZEUGT                    TÜR');bb.fillStyle(0x1d1a17,.85).fillRect(GW/2-110,32,220,14);
+      const st2=S.bstage===2;S.tBoss.setText(st2?'HAUSMEISTER          ABSCHLIESSEN':'ÜBERZEUGT                    TÜR');bb.fillStyle(0x1d1a17,.85).fillRect(GW/2-110,21,220,25);
       bb.fillStyle(0x444444).fillRect(GW/2-106,36,100,6).fillRect(GW/2+6,36,100,6);
-      bb.fillStyle(0x3fd16b).fillRect(GW/2-106,36,S.conv||0,6);bb.fillStyle(S.door<15?0xe33333:0xffd23f).fillRect(GW/2+6,36,100*Math.max(0,S.door||0)/S.doorMax,6);
-      const open=Math.max(0,S.door||0)/S.doorMax;const dg=S.doorG;dg.clear();const dx=5390+264,dw=102,dh=62,half=dw/2*(1-open);if(half>1){for(const xx of[dx,dx+dw-half]){dg.fillStyle(0xf4f4f4).fillRect(xx,GROUND-dh,half,dh);if(half>6)dg.fillStyle(0xbfdcef).fillRect(xx+3,GROUND-dh+3,half-6,dh-6)}dg.fillStyle(0x9aa3ad).fillRect(dx+half-4,GROUND-40,2,18).fillRect(dx+dw-half+2,GROUND-40,2,18)}
+      bb.fillStyle(0x3fd16b).fillRect(GW/2-106,36,st2?S.conv2:S.conv||0,6);if(st2)bb.fillStyle(S.lock>75?0xe33333:0xff9f40).fillRect(GW/2+6,36,S.lock,6);else bb.fillStyle(S.door<15?0xe33333:0xffd23f).fillRect(GW/2+6,36,100*Math.max(0,S.door||0)/S.doorMax,6);
+      const open=st2?(S.lock>=100?0:1):Math.max(0,S.door||0)/S.doorMax;const dg=S.doorG;dg.clear();const dx=5390+264,dw=102,dh=62,half=dw/2*(1-open);if(half>1){for(const xx of[dx,dx+dw-half]){dg.fillStyle(0xf4f4f4).fillRect(xx,GROUND-dh,half,dh);if(half>6)dg.fillStyle(0xbfdcef).fillRect(xx+3,GROUND-dh+3,half-6,dh-6)}dg.fillStyle(0x9aa3ad).fillRect(dx+half-4,GROUND-40,2,18).fillRect(dx+dw-half+2,GROUND-40,2,18)}
     }
   }
 }
+
+// ---------- Bewohner in den Fenstern der Wilhelmstraße ----------
+// Fenster: 12×16 px. Jede Figur ist 16×20 groß: Fensterfläche bei x 2–13, y 0–15, darunter der Sims (Arme, Pfoten).
+function makeTexturesFenster(sc){
+  const R=(c,col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const room=c=>{R(c,'#4a3a30',2,0,12,16);R(c,'#5e4a3c',2,0,12,3);R(c,'#ffd77a',3,1,2,1)};
+  // Mann im Unterhemd: Halbglatze, lange Haare, Zigarette
+  for(const fr of[0,1])canv(sc,'res_raucher'+fr,16,20,c=>{room(c);
+    R(c,'#6a5034',4,3,8,10);              // lange Haare hinten
+    R(c,'#f2c6a0',5,2,6,7);R(c,'#f2c6a0',6,1,4,1);R(c,'#ffe0c4',7,1,2,1); // Kopf, glänzende Glatze
+    R(c,'#6a5034',4,3,2,9);R(c,'#6a5034',10,3,2,9);  // Haare an den Seiten
+    R(c,'#1d1a17',6,5,1,1);R(c,'#1d1a17',9,5,1,1);R(c,'#c9a080',6,7,4,1);
+    R(c,'#f4f4f4',9,7,4,1);R(c,fr?'#ffd23f':'#f28c28',13,7,1,1);  // Zigarette mit Glut
+    R(c,'#f2c6a0',7,9,2,2);
+    R(c,'#f4f4f4',4,10,8,6);R(c,'#f2c6a0',4,10,1,6);R(c,'#f2c6a0',11,10,1,6);R(c,'#dcdcdc',5,10,1,1);R(c,'#dcdcdc',10,10,1,1);
+    R(c,'#f2c6a0',2,11,2,5);R(c,'#f2c6a0',12,11,2,5);
+    R(c,'#f2c6a0',1,16,14,2);R(c,'#d9a882',1,17,14,1);R(c,'#d9a882',7,16,1,2)});
+  // Oma mit Dutt, Brille und Strickjacke
+  for(const fr of[0,1])canv(sc,'res_oma'+fr,16,20,c=>{room(c);
+    R(c,'#d0d0d4',6,0,4,2);R(c,'#d0d0d4',4,2,8,3);R(c,'#f2c6a0',5,4,6,6);R(c,'#d0d0d4',4,3,1,4);R(c,'#d0d0d4',11,3,1,4);
+    R(c,'#8a6a3a',5,6,2,2);R(c,'#8a6a3a',9,6,2,2);R(c,'#8a6a3a',7,6,2,1);R(c,'#1d1a17',6,7,1,1);R(c,'#1d1a17',9,7,1,1);
+    R(c,'#d98a8a',5,8,1,1);R(c,'#d98a8a',10,8,1,1);R(c,'#b0503c',7,9,2,1);
+    R(c,'#8a4f9a',3,10,10,6);R(c,'#f4f4f4',7,10,2,6);R(c,'#6a3a7a',3,10,1,6);R(c,'#6a3a7a',12,10,1,6);
+    if(fr){R(c,'#8a4f9a',12,6,2,5);R(c,'#f2c6a0',12,4,2,2)}   // winkt
+    R(c,'#8a4f9a',1,16,14,2);R(c,'#f2c6a0',2,16,2,2);R(c,'#f2c6a0',12,16,2,2)});
+  // Katze auf dem Sims (Schwanz schwingt)
+  for(const fr of[0,1])canv(sc,'res_katze'+fr,12,10,c=>{const o='#e08a3a',d='#b8682a';
+    R(c,o,2,0,1,2);R(c,o,5,0,1,2);R(c,o,2,1,4,4);R(c,'#3fa66b',3,2,1,1);R(c,'#3fa66b',5,2,1,1);R(c,'#f4c4c4',4,3,1,1);
+    R(c,o,2,5,6,5);R(c,d,4,6,1,3);R(c,d,6,6,1,3);R(c,'#fff',2,8,2,2);
+    if(fr){R(c,o,8,6,1,3);R(c,o,9,4,1,3);R(c,o,10,3,1,2)}else{R(c,o,8,8,3,1);R(c,o,10,7,1,1);R(c,o,11,6,1,2)}});
+  // Zimmerpflanze, die aus dem Fenster wuchert
+  canv(sc,'res_pflanze',16,28,c=>{R(c,'#4a3a30',2,8,12,16);
+    R(c,'#b0503c',4,18,8,6);R(c,'#8a3a2a',4,18,8,1);R(c,'#8a3a2a',5,23,6,1);
+    const L=(x,y,w,h,col)=>R(c,col,x,y,w,h);const g1='#3fa66b',g2='#2f8a52',g3='#5ac27a';
+    L(7,8,2,10,g2);L(3,2,4,6,g1);L(1,4,3,3,g3);L(9,0,4,7,g1);L(12,3,3,4,g3);L(5,6,3,4,g3);L(10,7,4,4,g2);L(0,9,4,3,g1);L(12,11,4,3,g1);L(2,12,3,3,g2)});
+  // Hund mit Pfoten auf dem Sims
+  for(const fr of[0,1])canv(sc,'res_hund'+fr,16,20,c=>{room(c);const b='#a0703a',d='#6e4a22';
+    R(c,b,4,4,8,8);R(c,d,3,4,2,6);R(c,d,11,4,2,6);   // Kopf mit Schlappohren
+    R(c,'#1d1a17',6,6,1,1);R(c,'#1d1a17',9,6,1,1);R(c,'#e8d0a8',6,8,4,4);R(c,'#1d1a17',7,8,2,1);
+    if(fr){R(c,'#5a1a1a',7,10,2,2);R(c,'#e86a8a',7,11,2,2)}else{R(c,'#e86a8a',8,11,1,2)}
+    R(c,b,4,12,8,4);R(c,'#d9473b',4,12,8,1);R(c,'#ffd23f',7,13,2,1);   // Halsband
+    R(c,b,3,16,3,2);R(c,b,10,16,3,2);R(c,d,3,17,1,1);R(c,d,5,17,1,1);R(c,d,10,17,1,1);R(c,d,12,17,1,1)});
+}
+// Wo jemand wohnt: Haus (x-Position in STREET), Etage (0 = oben), Fenster (0–2)
+const RESIDENTS=[
+  {k:'pflanze',x:576,f:2,w:2},{k:'raucher',x:768,f:1,w:1,say:'Morgen. Wieder spät dran, was?'},
+  {k:'oma',x:1152,f:1,w:0,say:'Jetzt aber flott, Kind!'},{k:'pflanze',x:1344,f:0,w:2},
+  {k:'hund',x:1536,f:2,w:1},{k:'raucher',x:2112,f:0,w:2},{k:'pflanze',x:2976,f:1,w:0},{k:'oma',x:3072,f:0,w:1},{k:'hund',x:3264,f:1,w:0}];
+Level.prototype.makeResidents=function(){
+  const S=this;S.res=[];
+  for(const r of RESIDENTS){const b=STREET.find(q=>q.t==='house'&&q.x===r.x);if(!b)continue;
+    const h=b.h||150,fl=b.floors||3,fh=Math.floor((h-20-40)/fl);if(r.f>=fl)continue;
+    const wx=b.x+10+r.w*30,wy=GROUND-h+20+r.f*fh+7;
+    const o={...r,x0:wx-2,y0:wy,shown:false,t:0,said:false};
+    if(r.k==='pflanze'){o.img=S.add.image(wx+6,wy+20,'res_pflanze').setOrigin(.5,1);o.static=true;S.tweens.add({targets:o.img,angle:{from:-2,to:2},duration:1600,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});S.res.push(o);continue}
+    o.img=S.add.image(wx-2,wy,'res_'+r.k+'0').setOrigin(0).setAlpha(0);
+    if(r.k==='oma')o.cat=S.add.image(wx+12,wy+8,'res_katze0').setOrigin(0).setAlpha(0);
+    S.res.push(o)}
+  S.smoke=[];
+};
+Level.prototype.updResidents=function(dt){
+  const S=this,px=S.p.x;
+  for(const o of S.res){if(o.static)continue;o.t+=dt;
+    const dx=o.x0+8-px,near=Math.abs(dx)<230;
+    if(near&&!o.shown){o.shown=true;o.img.y=o.y0+5;S.tweens.add({targets:o.img,alpha:1,y:o.y0,duration:500});if(o.cat)S.tweens.add({targets:o.cat,alpha:1,duration:500,delay:300})}
+    if(!near&&o.shown&&Math.abs(dx)>420){o.shown=false;S.tweens.add({targets:[o.img,o.cat].filter(Boolean),alpha:0,duration:400})}
+    if(!o.shown)continue;
+    const fr=Math.floor(o.t*(o.k==='hund'?5:1.5))%2;
+    if(o.k==='raucher'){o.img.setTexture('res_raucher'+(Math.floor(o.t*.8)%2));
+      if((o.sm=(o.sm||0)-dt)<=0){o.sm=.5+Math.random()*.4;const pf=S.add.rectangle(o.x0+14,o.y0+6,2,2,0xdcdcdc,.8);S.tweens.add({targets:pf,y:pf.y-24,x:pf.x+6+Math.random()*6,alpha:0,scale:3,duration:1800,onComplete:()=>pf.destroy()})}}
+    if(o.k==='oma'){o.img.setTexture('res_oma'+(Math.abs(dx)<70?fr:0));o.cat.setTexture('res_katze'+(Math.floor(o.t*1.2)%2))}
+    if(o.k==='hund'){const bark=Math.abs(dx)<150;o.img.setTexture('res_hund'+(bark?fr:0));
+      if(bark&&(o.bk=(o.bk||0)-dt)<=0){o.bk=1.1;snd(320,.07,'square',.05,-120);snd(300,.07,'square',.05,-120,.14);S.bubbleAt(o.x0+8,o.y0-4,'WUFF!')}}
+    if(o.say&&!o.said&&Math.abs(dx)<60){o.said=true;S.bubbleAt(o.x0+8,o.y0-4,o.say,2200)}
+  }
+};
+Level.prototype.bubbleAt=function(x,y,txt,ms=700){const S=this;const t=S.add.text(x,y,txt,{fontFamily:F,fontSize:'5px',color:'#1d1a17',backgroundColor:'#ffffff',padding:{x:2,y:2},wordWrap:{width:90}}).setOrigin(.5,1).setDepth(12);
+  S.tweens.add({targets:t,y:y-4,alpha:{from:1,to:0},delay:ms-300,duration:300,onComplete:()=>t.destroy()})};
+// Elektromotor: leises Summen, solange man E-Scooter fährt (Tonhöhe folgt dem Tempo)
+Level.prototype.updHum=function(stop){
+  const S=this;if(!ac)return;const on=!stop&&S.riding&&!S.paused&&!S.dialog;
+  if(on&&!S.hum){const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
+    o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=900;g.gain.value=0;
+    o.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);o.start();o2.start();S.hum={o,o2,g};g.gain.linearRampToValueAtTime(.018,ac.currentTime+.15)}
+  if(!on&&S.hum){const h=S.hum;S.hum=null;h.g.gain.cancelScheduledValues(ac.currentTime);h.g.gain.setValueAtTime(h.g.gain.value,ac.currentTime);h.g.gain.linearRampToValueAtTime(0,ac.currentTime+.12);h.o.stop(ac.currentTime+.15);h.o2.stop(ac.currentTime+.15);return}
+  if(on){const v=Math.abs(S.p.body.velocity.x),fq=150+v*1.1+Math.sin(S.time.now/60)*3;S.hum.o.frequency.setTargetAtTime(fq,ac.currentTime,.05);S.hum.o2.frequency.setTargetAtTime(fq*1.505,ac.currentTime,.05);S.hum.g.gain.setTargetAtTime(.01+Math.min(v,170)/170*.014,ac.currentTime,.08)}
+};
+// Besonderer Ton beim Aufsteigen: Einschalt-Piepen, Hochfahren des Motors, kleine Fanfare
+Level.prototype.scooterSound=function(){snd(1568,.05,'square',.05);snd(2093,.07,'square',.05,0,.08);snd(120,.55,'sawtooth',.06,900,.18);snd(240,.55,'triangle',.05,1400,.2);
+  [784,988,1175,1568,1976].forEach((f,i)=>snd(f,.09,'square',.045,0,.75+i*.07));snd(2637,.25,'triangle',.04,0,1.12)};

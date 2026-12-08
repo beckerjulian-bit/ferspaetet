@@ -1,4 +1,4 @@
-// Zu spät! – Kapitel 4: Die Pause
+// FERspätet! – Kapitel 4: Die Pause
 // Szene `Pause` (Schleichen in der Draufsicht).
 
 // ================= KAPITEL 4: DIE PAUSE (Schleichen in der Draufsicht) =================
@@ -139,8 +139,8 @@ class Pause extends Phaser.Scene{
       if(p.y<16&&p.x>38&&p.x<54){music=!music;S.tMute.setAlpha(music?1:.35);return}if(p.y<16&&p.x>56&&p.x<72){S.paused=true;window.__zsPaused=true;S.msg('PAUSE – TIPPEN',99999)}});
     S.input.keyboard.on('keydown',e=>{if(S.dialog&&['Space','Enter','KeyX','ArrowUp'].includes(e.code))S.advance();else if(e.code==='KeyP'){S.paused=!S.paused;window.__zsPaused=S.paused}});
     S.events.once('shutdown',()=>clearInterval(songTimer));
-    play('office');
-    S.startDialog([['','KAPITEL 4: DIE PAUSE'],['','09:35 Uhr. Gong! Große Pause. Draußen liegt Schnee.'],['DU','Nächste Stunde Mathearbeit … und ich hab nichts gelernt.'],['DU','Die KI auf meinem Handy könnte mir einen Spickzettel bauen. Aber Handys sind auf dem Schulhof verboten.'],['DU','Also ab in die Ecken, wo keine Aufsicht hinguckt: hinten am Sportplatz beim Fahrradkäfig …'],['DU','… ganz hinten im Laubengang an der Aula und an der Ecke zur Mensa.'],['DU','Und ganz hinten links am MGH verstecken sich auch immer welche.'],['DU','Nur nicht rüber auf den Schulhof vom MGH. Da ist sowieso die Kette gespannt.'],['','Halte an jeder Handy-Ecke B gedrückt, bis der Spickzettel-Teil geladen ist.'],['','Bleib aus den gelben Blickfeldern der Aufsichten, sonst: Handy weg!'],['','In Büschen bist du unsichtbar. Den Durstlöscher trinkst du mit A aus.'],['','Der Knall lenkt alle Aufsichten in der Nähe ab. Der Gong kommt um 09:50.']],()=>{S.running=true;play('becker')});
+    play('pause');
+    S.startDialog([['','KAPITEL 4: DIE PAUSE'],['','09:35 Uhr. Gong! Große Pause. Draußen liegt Schnee.'],['DU','Nächste Stunde Mathearbeit … und ich hab nichts gelernt.'],['DU','Die KI auf meinem Handy könnte mir einen Spickzettel bauen. Aber Handys sind auf dem Schulhof verboten.'],['DU','Also ab in die Ecken, wo keine Aufsicht hinguckt: hinten am Sportplatz beim Fahrradkäfig …'],['DU','… ganz hinten im Laubengang an der Aula und an der Ecke zur Mensa.'],['DU','Und ganz hinten links am MGH verstecken sich auch immer welche.'],['DU','Nur nicht rüber auf den Schulhof vom MGH. Da ist sowieso die Kette gespannt.'],['','Halte an jeder Handy-Ecke B gedrückt, bis der Spickzettel-Teil geladen ist.'],['','Bleib aus den gelben Blickfeldern der Aufsichten! Mit Handy heißt es sofort: Handy weg! Ohne Handy füllt sich der VERDACHT-Balken schnell.'],['','Handy weg oder Verdacht voll kostet ein Herz. Sind alle drei weg, ist die Pause vorbei.'],['','In Büschen bist du unsichtbar. Den Durstlöscher trinkst du mit A aus.'],['','Der Knall lenkt alle Aufsichten in der Nähe ab. Der Gong kommt um 09:50.']],()=>{S.running=true;play('pause')});
   }
   solidAt(x,y){const c=Math.floor(x/PT),r=Math.floor(y/PT);if(r<0||c<0||r>=PH4||c>=PW)return true;return PSOLID.has(PMAP[r][c])}
   tileAt(x,y){const c=Math.floor(x/PT),r=Math.floor(y/PT);return(PMAP[r]||[])[c]}
@@ -193,7 +193,7 @@ class Pause extends Phaser.Scene{
     S.phoneSpr.setVisible(bDown).setPosition(S.p.x+7,S.p.y-9);
     S.ui.clear();S.tPhone.setText('').setColor('#1d1a17');
     if(spot&&!bDown){S.ui.fillStyle(0x1f4fa0).fillRect(GW/2-100,137,200,15).lineStyle(2,0xffffff).strokeRect(GW/2-100,137,200,15);S.tPhone.setColor('#fff').setY(145).setText((S.touch?'B':'X')+' HALTEN: SPICKZETTEL LADEN')}
-    if(bDown&&spot){spot.prog+=dt/3;const w=120;S.ui.fillStyle(0xf4f4f4).fillRect(GW/2-w/2-4,136,w+8,28).lineStyle(2,0x1d1a17).strokeRect(GW/2-w/2-4,136,w+8,28).fillStyle(0xdddddd).fillRect(GW/2-w/2,154,w,5).fillStyle(0x2f6fd6).fillRect(GW/2-w/2,154,w*Math.min(1,spot.prog),5);
+    if(bDown&&spot){spot.prog+=dt/3;const w=204;S.ui.fillStyle(0xf4f4f4).fillRect(GW/2-w/2-4,136,w+8,28).lineStyle(2,0x1d1a17).strokeRect(GW/2-w/2-4,136,w+8,28).fillStyle(0xdddddd).fillRect(GW/2-w/2,154,w,5).fillStyle(0x2f6fd6).fillRect(GW/2-w/2,154,w*Math.min(1,spot.prog),5);
       S.tPhone.setText(['KI: Mach mir einen Spickzettel …','KI: Schreibe Formeln …','KI: Fast fertig …'][Math.min(2,Math.floor(spot.prog*3))]).setY(144);
       if(Math.floor(time/200)%2)snd(1500,.02,'square',.015);
       if(spot.prog>=1){spot.done=true;S.parts++;spot.m.destroy();spot.lbl.setText('ERLEDIGT').setBackgroundColor('#3fa66b');S.msg(`SPICKZETTEL-TEIL ${S.parts}/${PSPOTS.length}!`,1300);[784,988,1175].forEach((f,i)=>snd(f,.08,'square',.05,0,i*.07));if(S.parts>=PSPOTS.length){S.finish(true);return}}}
@@ -209,8 +209,10 @@ class Pause extends Phaser.Scene{
         if(d<1.5){gd.wi=(gd.wi+1)%gd.path.length;gd.wait=1+Math.random()*.8}else{const sp2=26;gd.x+=dx/d*Math.min(d,sp2*dt);gd.y+=dy/d*Math.min(d,sp2*dt);const ta=Math.atan2(dy,dx);let da=ta-gd.ang;da=Math.atan2(Math.sin(da),Math.cos(da));gd.ang+=da*Math.min(1,dt*6)}}
       gd.spr.setPosition(Math.round(gd.x),Math.round(gd.y));gd.q.setPosition(gd.x,gd.y-9);
       if(S.inv<=0&&S.sees(gd)){seen=true;if(S.phoneOut){S.caught(gd);break}if(S.susp<5)S.shout(gd,'HM?',800)}}
-    if(seen&&!S.phoneOut)S.susp=Math.min(100,S.susp+dt*40);else S.susp=Math.max(0,S.susp-dt*12);
-    if(S.susp>=100){S.susp=0;S.suspN++;S.gsec+=30;S.msg('„WAS SCHLEICHST DU HIER RUM?“ +30 S',1600);S.p.x=PSTART.c*PT+8;S.p.y=PSTART.r*PT+8;S.inv=1.5}
+    if(seen&&!S.phoneOut)S.susp=Math.min(100,S.susp+dt*70);else S.susp=Math.max(0,S.susp-dt*10);   // strenger: gut eine Sekunde im Blickkegel reicht
+    if(S.susp>=100){S.susp=0;S.suspN++;S.gsec+=30;S.hp--;S.cameras.main.shake(150,.008);snd(1400,.15,'square',.06);
+      if(S.hp<=0){S.running=false;S.startDialog([['AUFSICHT','Du schleichst hier schon die ganze Pause rum. Ab zu mir, bis es gongt!'],['DU','Mist …'],['','Kapitel 4 nochmal! Diesmal unauffälliger.']],()=>S.scene.restart());return}
+      S.msg('„WAS SCHLEICHST DU HIER RUM?“ +30 S',1600);S.p.x=PSTART.c*PT+8;S.p.y=PSTART.r*PT+8;S.inv=1.5}
     S.drawCones();
   }
   drawZones(time){

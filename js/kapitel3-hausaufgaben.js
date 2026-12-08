@@ -1,4 +1,4 @@
-// Zu spät! – Kapitel 3, Stufe 3: Hausaufgabenkontrolle
+// FERspätet! – Kapitel 3, Stufe 3: Hausaufgabenkontrolle
 // Szene `BeckerTop` (Draufsicht).
 
 // ---------- Kapitel 3, Stufe 3: Hausaufgabenkontrolle in der Draufsicht ----------
@@ -37,9 +37,9 @@ class BeckerTop extends Phaser.Scene{
       if(p.y<16&&p.x>38&&p.x<54){music=!music;S.tMute.setAlpha(music?1:.35);return}if(p.y<16&&p.x>56&&p.x<72){S.paused=true;window.__zsPaused=true;S.msg('PAUSE – TIPPEN',99999);return}});
     S.input.keyboard.on('keydown',e=>{if(S.dialog&&['Space','Enter','KeyX','ArrowUp'].includes(e.code))S.advance();else if(e.code==='KeyP'){S.paused=!S.paused;window.__zsPaused=S.paused}});
     S.events.once('shutdown',()=>clearInterval(songTimer));
-    S.startDialog([['','PERSPEKTIVWECHSEL: Der Klassenraum von oben!'],['HERR BECKER','So, Hausaufgabenkontrolle. Ich komm jetzt zu dir …'],['','STUFE 3 VON 3: Sammle 6 grüne Konjunktiv-II-Formen ein, bevor Herr Becker dich erwischt!'],['','Indikativ-Formen machen ihn schneller.'],['','Steuerung: Steuerkreuz unten links oder Pfeiltasten. Ein Energy Drink macht dich kurz schneller.']],()=>S.go());
+    S.startDialog([['','PERSPEKTIVWECHSEL: Der Klassenraum von oben!'],['HERR BECKER','So, Hausaufgabenkontrolle. Ich komm jetzt zu dir …'],['','STUFE 3 VON 3: Sammle 10 grüne Konjunktiv-II-Formen ein, bevor Herr Becker dich erwischt!'],['','Indikativ-Formen machen ihn schneller.'],['','Steuerung: Steuerkreuz unten links oder Pfeiltasten. Ein Energy Drink macht dich kurz schneller.']],()=>S.go());
   }
-  go(){const S=this;S.running=true;for(let i=0;i<4;i++)S.spawnWord(true);for(let i=0;i<2;i++)S.spawnWord(false);play('becker')}
+  go(){const S=this;S.running=true;for(let i=0;i<4;i++)S.spawnWord(true);for(let i=0;i<2;i++)S.spawnWord(false);play('hausaufgaben')}
   open(c,r){const row=MAZE[r];return !!row&&row[c]==='.'}
   center(c,r){return[MX+c*TS+TS/2,MY+r*TS+TS/2]}
   place(o){const[x,y]=this.center(o.c,o.r);o.x=x;o.y=y;o.spr.setPosition(x,y)}
@@ -67,7 +67,7 @@ class BeckerTop extends Phaser.Scene{
     o.dir=[cur[0]-o.c,cur[1]-o.r];if(Math.abs(o.dir[0])+Math.abs(o.dir[1])!==1)o.dir=[0,0]}
   msg(s,ms=1000){const t=this.tMsg;t.setText(s).setAlpha(1);this.tweens.killTweensOf(t);this.tweens.add({targets:t,alpha:0,delay:ms,duration:300})}
   caught(){const S=this;S.hp--;S.lost++;S.caughtN++;S.gsec+=15;snd(160,.3,'sawtooth',.08,-80);S.cameras.main.shake(200,.01);
-    if(S.hp<=0){S.running=false;for(const w of S.words)w.destroy();S.words=[];S.startDialog([['HERR BECKER',`${S.hw} von 6? Hätte, hätte, Fahrradkette!`],['HERR BECKER','Wenn du die Hausaufgaben gemacht hättest, wäre das jetzt nicht so peinlich.'],['','Stufe 3 nochmal!']],()=>{S.hp=3;S.hw=0;S.tries++;S.pl.c=1;S.pl.r=10;S.pl.dir=[0,0];S.pl.next=[0,0];S.bk.c=10;S.bk.r=2;S.bk.dir=[0,0];S.place(S.pl);S.place(S.bk);S.go()});return}
+    if(S.hp<=0){S.running=false;for(const w of S.words)w.destroy();S.words=[];S.startDialog([['HERR BECKER',`${S.hw} von 10? Hätte, hätte, Fahrradkette!`],['HERR BECKER','Wenn du die Hausaufgaben gemacht hättest, wäre das jetzt nicht so peinlich.'],['','Stufe 3 nochmal!']],()=>{S.hp=3;S.hw=0;S.tries++;S.pl.c=1;S.pl.r=10;S.pl.dir=[0,0];S.pl.next=[0,0];S.bk.c=10;S.bk.r=2;S.bk.dir=[0,0];S.place(S.pl);S.place(S.bk);S.go()});return}
     S.msg('ERWISCHT! „Na, wo sind die Hausaufgaben?“',1400);S.pl.c=1;S.pl.r=10;S.pl.dir=[0,0];S.pl.next=[0,0];S.bk.c=10;S.bk.r=2;S.bk.dir=[0,0];S.place(S.pl);S.place(S.bk);S.freeze=1.2}
   win(){const S=this;S.running=false;for(const w of S.words)w.destroy();S.words=[];play(null);[523,659,784,1046,784,1046].forEach((f,i)=>snd(f,.15,'square',.06,0,i*.12));
     S.startDialog([['HERR BECKER','*liest* „Hätte, wäre, würde …“ Konjunktiv II. Sogar korrekt.'],['HERR BECKER','Wenn ich nicht wüsste, dass du das gerade eben erst geschrieben hast, wäre ich beeindruckt.'],['HERR BECKER','Setz dich. Und ab heute wird der Schulplaner gepflegt. Ich schau ihn mir nächste Woche an.'],['DU','Versprochen! … Wann ist eigentlich Pause?']],()=>{
@@ -80,17 +80,17 @@ class BeckerTop extends Phaser.Scene{
     const g=S.pad;g.clear();if(S.touch&&!S.dialog){const P=S.padC;g.fillStyle(0x1d1a17,.45).fillCircle(P.x,P.y,P.r);g.lineStyle(2,0xffffff,.6).strokeCircle(P.x,P.y,P.r);g.fillStyle(0xffffff,.8);
       g.fillTriangle(P.x,P.y-24,P.x-6,P.y-14,P.x+6,P.y-14);g.fillTriangle(P.x,P.y+24,P.x-6,P.y+14,P.x+6,P.y+14);g.fillTriangle(P.x-24,P.y,P.x-14,P.y-6,P.x-14,P.y+6);g.fillTriangle(P.x+24,P.y,P.x+14,P.y-6,P.x+14,P.y+6)}
     S.hud.clear();S.hud.fillStyle(0x1d1a17,.9).fillRect(0,0,GW,18);S.hearts.forEach((h,i)=>h.setTexture(i<S.hp?'heart':'heart0'));
-    S.tHw.setText(`HAUSAUFGABE ${S.hw}/6`);S.tTime.setText(fmt(S.gsec)).setColor(S.gsec>600?'#ff6b5e':'#fff');
+    S.tHw.setText(`HAUSAUFGABE ${S.hw}/10`);S.tTime.setText(fmt(S.gsec)).setColor(S.gsec>600?'#ff6b5e':'#fff');
     if(S.dialog||S.paused||!S.running)return;
     if(want)S.pl.next=want;S.gsec+=dt*3;S.boost=Math.max(0,S.boost-dt);S.fast=Math.max(0,S.fast-dt);
     if(S.freeze>0){S.freeze-=dt;return}
     const pd=o=>{const n=o.next;if((n[0]||n[1])&&S.open(o.c+n[0],o.r+n[1]))o.dir=n.slice()};
     S.step(S.pl,S.boost>0?95:68,dt,pd);S.pl.spr.setFlipX(S.pl.dir[0]<0);
-    S.step(S.bk,(S.fast>0?70:50)+S.hw*2,dt,o=>S.chase(o));S.bk.spr.setFlipX(S.bk.dir[0]<0);
+    S.step(S.bk,(S.fast>0?70:50)+S.hw*1.2,dt,o=>S.chase(o));S.bk.spr.setFlipX(S.bk.dir[0]<0);
     S.pl.spr.setTint(S.boost>0&&Math.floor(time/80)%2?0xbfff9a:0xffffff);S.bk.spr.setTint(S.fast>0&&Math.floor(time/80)%2?0xff8a80:0xffffff);
     const[pc,pr]=S.tileOf(S.pl);
     for(const w of S.words.slice()){const[wx,wy]=S.center(w.c,w.r);if(Math.hypot(wx-S.pl.x,wy-S.pl.y)<9){S.words.splice(S.words.indexOf(w),1);w.destroy();
-      if(w.ok){S.hw++;S.msg(w.text.toUpperCase()+' – RICHTIG!',700);snd(784,.08);snd(1046,.1,'square',.05,0,.08);if(S.hw>=6){S.win();return}S.spawnWord(true);if(S.hw===3&&!S.drink){const[c,r]=S.freeTile(),[x,y]=S.center(c,r);S.drink=S.add.image(x,y,'drink').setDepth(5);S.drink.c=c;S.drink.r=r}}
+      if(w.ok){S.hw++;S.msg(w.text.toUpperCase()+' – RICHTIG!',700);snd(784,.08);snd(1046,.1,'square',.05,0,.08);if(S.hw>=10){S.win();return}S.spawnWord(true);if((S.hw===3||S.hw===7)&&!S.drink){const[c,r]=S.freeTile(),[x,y]=S.center(c,r);S.drink=S.add.image(x,y,'drink').setDepth(5);S.drink.c=c;S.drink.r=r}}
       else{S.wrong++;S.fast=4;S.msg(w.text.toUpperCase()+'? INDIKATIV!',900);snd(160,.2,'sawtooth',.06,-60);S.cameras.main.shake(100,.006);S.spawnWord(false)}}}
     if(S.drink&&Math.hypot(S.drink.x-S.pl.x,S.drink.y-S.pl.y)<9){S.drink.destroy();S.drink=null;S.boost=6;S.msg('ENERGY DRINK! TURBO!',900);snd(400,.3,'sawtooth',.06,600)}
     if(Math.hypot(S.bk.x-S.pl.x,S.bk.y-S.pl.y)<10)S.caught();

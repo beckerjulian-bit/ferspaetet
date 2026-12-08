@@ -1,10 +1,13 @@
-// Zu spät! – Geheimlevel: Darf ich mal vorbei?
+// FERspätet! – Geheimlevel: Darf ich mal vorbei?
 // Szene `Kasse` (Warteschlange im Lidl, nur mit dem E-Scooter erreichbar).
 
 function makeTexturesKasse(sc){
   // Lidl-Minispiel
   const CP=[['#8a4fbf','#c9c9c9'],['#3fa66b','#7a4a2a'],['#d9473b','#1d1a17'],['#2f6fd6','#ffd23f'],['#f28c28','#5a3417'],['#5a6070','#f4f4f4']];
   CP.forEach(([coat,hair],i)=>{for(const f of[0,1])canv(sc,`kunde${i}_${f}`,14,18,c=>{c.fillStyle=hair;c.fillRect(3,0,8,3);c.fillStyle='#f2c6a0';c.fillRect(3,3,8,6);c.fillStyle='#1d1a17';c.fillRect(5,5,1,1);c.fillRect(8,5,1,1);c.fillRect(5,7,4,1);c.fillStyle=coat;c.fillRect(2,9,10,6);c.fillRect(f?0:1,10,2,4);c.fillRect(f?12:11,10,2,4);c.fillStyle='#2a2f45';c.fillRect(3,15,3,3);c.fillRect(8,15,3,3);if(i===0){c.fillStyle='#8a96a3';c.fillRect(12,12,2,6)}if(i===3){c.fillStyle='#ffd23f';c.fillRect(0,9,3,4)}})});
+  // Kassiererin (eigene Figur, NICHT die Sekretärin): rote kurze Haare mit Zopfgummi, keine Brille, blaues Shirt mit gelbem Kragen, Namensschild
+  pix(sc,'kassiererin',['.....rrrrrrr........','....rrrrrrrrr.......','...rrrrrrrrrrry.....','...rrssssssssrrr....','...rsseessseesr.....','...rsswessswesr.....','...rssssssssssr.....','....sssssnsssss.....','....ssskkkkksss.....','.....sssssssss......','.......sssss........','....yyybbbbbyyy.....','...bbbbyybyybbbb....','..bbbbbbbbbbbbbbb...','..bbbbbbbbbwwwbbbb..','..bsbbbbbbbbbbbbsb..','..ssbbbbbbbbbbbbss..'],
+    {r:'#c0502a',y:'#ffd23f',s:'#f2c6a0',e:'#1d1a17',w:'#fff',n:'#d9a07a',k:'#b0503c',b:'#2448a8'});
   canv(sc,'bitte',22,11,c=>{c.fillStyle='#fff';c.fillRect(1,0,20,8);c.fillRect(0,1,22,6);c.fillRect(4,8,3,3);mt(c,'BITTE',1,2,'#1d1a17')});
   canv(sc,'tz',13,8,c=>{c.fillStyle='#d9473b';c.fillRect(0,0,13,8);mt(c,'TZ!',1,2,'#fff')});
   canv(sc,'kassebg',GW,GH,c=>{c.fillStyle='#eef0f2';c.fillRect(0,0,GW,GH);c.fillStyle='#d9dde2';c.fillRect(0,0,GW,8);for(let x=20;x<GW;x+=90){c.fillStyle='#fffbe0';c.fillRect(x,4,50,3)}
@@ -12,7 +15,6 @@ function makeTexturesKasse(sc){
     c.fillStyle='#c9ced4';c.fillRect(56,182,GW-112,34);c.fillStyle='#b8bec6';for(let x=56;x<GW-56;x+=24)c.fillRect(x,182,1,34);
     c.fillStyle='#4a4a52';c.fillRect(110,22,164,18);c.fillStyle='#2a2a2e';for(let x=112;x<272;x+=8)c.fillRect(x,24,4,14);c.fillStyle='#5a6070';c.fillRect(150,10,40,14);c.fillStyle='#3fd16b';c.fillRect(154,13,32,6);mt(c,'KASSE 1',158,14,'#1d1a17');c.fillStyle='#fff';c.fillRect(220,8,46,12);mt(c,'KASSE 2 ZU',222,11,'#d9473b')});
 }
-SONGS.kasse={ms:105,mel:[659,0,659,784,0,659,587,0,523,0,523,587,659,0,587,0,659,0,659,784,0,880,784,0,659,587,523,0,494,0,0,0],bas:[131,131,196,196,175,175,196,196]};
 
 // ---------- Geheimlevel: Darf ich mal vorbei? ----------
 class Kasse extends Phaser.Scene{
@@ -20,7 +22,10 @@ class Kasse extends Phaser.Scene{
   create(){
     const S=this;S.dialog=null;S.paused=false;S.dbox=null;S.typeEv=null;S.lives=3;S.tLeft=45;S.points=0;S.cleared=0;S.inv=0;S.cd=0;S.over=false;S.dir=1;S.prevA=false;S.started=false;
     S.add.image(0,0,'kassebg').setOrigin(0);
-    S.cashier=S.add.image(96,42,'sec_h').setOrigin(.5,1).setDepth(2);
+    S.cashier=S.add.image(96,42,'kassiererin').setOrigin(.5,1).setDepth(2);
+    // Werbung: Deckenhänger über den Regalen, schaukeln leicht
+    for(const[x,k,d]of[[28,'ad_roll',0],[GW-28,'ad_drink',400]]){const g=S.add.graphics().setDepth(1);g.lineStyle(1,0x5a6070).lineBetween(x-18,8,x-18,24).lineBetween(x+18,8,x+18,24);
+      const a=S.add.image(x,24,k).setOrigin(.5,0).setDepth(1);S.tweens.add({targets:a,angle:{from:-3,to:3},duration:1400,yoyo:true,repeat:-1,ease:'Sine.easeInOut',delay:d})}
     S.queue=S.add.group();
     for(let r=0;r<3;r++)for(let c=0;c<6;c++){const k=(r*2+c)%6,q=S.add.image(92+c*36,62+r*26,`kunde${k}_0`).setDepth(3);q.k=k;q.alive=true;S.queue.add(q)}
     S.pl=S.add.image(GW/2,200,'p_idle').setOrigin(.5,1).setDepth(5);
@@ -32,6 +37,7 @@ class Kasse extends Phaser.Scene{
     S.pauseT=T(GW/2,GH/2,'PAUSE',8).setOrigin(.5).setVisible(false);
     S.makeInput();
     play('kasse');
+    S.time.addEvent({delay:11000,loop:true,callback:()=>{if(S.started&&!S.over&&!S.dialog){S.msg(Phaser.Utils.Array.GetRandom(['DURCHSAGE: GEFLÜGELROLLE NUR 1,99 €!','DURCHSAGE: ENERGY DRINK NUR 0,99 €!']),1600);snd(784,.12,'triangle',.05);snd(659,.12,'triangle',.05,0,.14);snd(523,.2,'triangle',.05,0,.28)}}});
     S.startDialog([['','GEHEIMLEVEL: DARF ICH MAL VORBEI?'],['DU','Oh nein, nur eine Kasse offen! Und so eine lange Schlange …'],['','Überzeuge die Leute mit höflichen BITTE-Sprechblasen (A oder B), dich vorzulassen.'],['','Weiche dem genervten „TZ!“ aus. Du hast 45 Sekunden!']],()=>{S.started=true});
   }
   update(time,dms){

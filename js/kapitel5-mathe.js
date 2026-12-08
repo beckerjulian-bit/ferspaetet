@@ -1,12 +1,11 @@
-// Zu spät! – Kapitel 5: Die Mathearbeit
+// FERspätet! – Kapitel 5: Die Mathearbeit
 // Szene `Mathe` (Aufgaben-Shooter). Antwort-Blasen fallen von der Tafel, mit B ein Häkchen auf die richtige schießen.
 // Spickzettel-Teile aus Kapitel 4 (registry k4.parts) sind Joker (A): zeigen die richtige Lösung, aber nur außerhalb
 // des Blickfelds der Mathe-Aufsicht. 12 Aufgaben, Uhr im Zeitraffer 09:50–10:35 (3. Stunde), am Ende eine Note (5 = nochmal).
 
 // ================= KAPITEL 5: DIE MATHEARBEIT =================
-SONGS.mathe={ms:140,mel:[440,0,523,0,494,0,440,0,392,0,440,494,523,0,0,0,587,0,523,0,494,0,440,0,415,0,440,494,440,0,0,0],bas:[110,110,87,87,98,98,82,82]};
 const MATHE_N=12,MATHE_NOTEN=[11,9,7,6]; // ab so vielen richtigen: Note 1, 2, 3, 4 – darunter 5
-const MATHE_START=7200,MATHE_SPAN=2700;   // 09:50 Uhr (Sekunden ab 07:50), 45 Minuten
+const MATHE_START=7200,MATHE_SPAN=2700,MATHE_LATE=180;   // 09:50 Uhr (Sekunden ab 07:50), 45 Minuten; man kommt 3 Minuten zu spät
 // Aufgabenpool Klasse 9 Realschule. a = richtige Lösung, f = falsche Lösungen. Nur Zeichen aus Latin-1 (² ³ · ×), Minus als „-“.
 const MATHE_AUFGABEN=[
   {t:'PROZENTE',q:'Wie viel sind 20 % von 80 €?',a:'16 €',f:['20 €','4 €','60 €']},
@@ -77,7 +76,7 @@ class Mathe extends Phaser.Scene{
   create(){
     const S=this;window.__zsPaused=false;S.paused=false;S.dialog=null;S.dbox=null;S.typeEv=null;S.running=false;
     const k4=S.registry.get('k4')||{parts:0};S.jokers=Math.max(0,Math.min(PSPOTS.length,k4.parts|0));
-    S.tasks=mathePick(MATHE_N);S.ti=-1;S.right=0;S.wrong=0;S.used=0;S.caughtN=0;S.taskPts=0;S.cd=0;S.prevA=false;S.prevB=false;S.prog=0;S.locked=true;S.gsec=MATHE_START;
+    S.tasks=mathePick(MATHE_N);S.ti=-1;S.right=0;S.wrong=0;S.used=0;S.caughtN=0;S.taskPts=0;S.cd=0;S.prevA=false;S.prevB=false;S.prog=0;S.locked=true;S.gsec=MATHE_START+MATHE_LATE;
     S.add.image(0,0,'matheraum').setOrigin(0);
     S.tQ=S.add.text(GW/2,45,'',{fontFamily:F,fontSize:'8px',color:'#f4f4f4',align:'center',lineSpacing:4,wordWrap:{width:244}}).setOrigin(.5).setDepth(5);
     S.tTopic=S.add.text(320,20,'',{fontFamily:F,fontSize:'8px',color:'#ffd23f'}).setOrigin(1,0).setDepth(5);
@@ -97,13 +96,13 @@ class Mathe extends Phaser.Scene{
     S.pauseT=T(GW/2,GH/2,'PAUSE\n\nTIPPEN ZUM WEITERSPIELEN',8).setOrigin(.5).setAlign('center').setBackgroundColor('#1d1a17').setPadding(10,10).setVisible(false).setDepth(80);
     S.makeInput();
     S.events.once('shutdown',()=>clearInterval(songTimer));
-    play('office');
+    play('mathe');
     const n=S.jokers,B=S.touch?'B':'X',A=S.touch?'A':'die Leertaste';
-    S.startDialog([['','KAPITEL 5: DIE MATHEARBEIT'],['','09:50 Uhr. Die Mathe-Aufsicht teilt die Blätter aus.'],['MATHE-AUFSICHT','Handys aus, Taschen zu. Ihr habt 45 Minuten. Und ich sehe ALLES.'],
+    S.startDialog([['','KAPITEL 5: DIE MATHEARBEIT'],['','09:53 Uhr. Drei Minuten zu spät – die Blätter liegen schon auf den Tischen.'],['MATHE-AUFSICHT','Handys aus, Taschen zu. Du hast jetzt nur noch 42 Minuten. Und ich sehe ALLES.'],
       ['DU',n>0?`${n} Spickzettel-Teile in der Tasche. Aber nur raus damit, wenn sie nicht hinguckt …`:'Kein Spickzettel. Na super. Dann eben selbst rechnen …'],
-      ['',`Die Lösungen fallen von der Tafel. Schieß mit ${B} ein Häkchen auf die richtige Antwort.`],['','Falsche Kreuze kosten Punkte.'],
+      ['',`Die Lösungen fallen von der Tafel. Schieß mit ${B} ein Häkchen auf die richtige Antwort.`],['','Aber Vorsicht: Wie in jeder Arbeit zählt nur dein erstes Kreuz. Falsch ist falsch!'],
       ['',`Mit ${A} holst du einen Spickzettel raus: Die richtige Lösung leuchtet golden.`],['','Aber nur außerhalb des gelben Blickfelds! Ein „!“ zeigt, wenn sich die Aufsicht umdreht.'],
-      ['',`${MATHE_N} Aufgaben. Ab ${MATHE_NOTEN[3]} richtigen ist die Arbeit bestanden.`]],()=>{S.running=true;play('mathe');S.nextTask()});
+      ['',`${MATHE_N} Aufgaben. Mindestens ${MATHE_NOTEN[3]} richtige (die Hälfte) brauchst du für eine 4. Sonst schreibst du die Arbeit nochmal.`]],()=>{S.running=true;play('mathe');S.nextTask()});
   }
   msg(s,ms=1100){const t=this.tMsg;t.setText(s).setAlpha(1);this.tweens.killTweensOf(t);this.tweens.add({targets:t,alpha:0,delay:ms,duration:300})}
   say(s,ms=1400){const a=this.au;a.say.setText(s).setVisible(true);if(a.sayEv)a.sayEv.remove();a.sayEv=this.time.delayedCall(ms,()=>a.say.setVisible(false))}
@@ -119,9 +118,12 @@ class Mathe extends Phaser.Scene{
   }
   hit(b){
     const S=this;if(S.locked||!b.alive)return;
-    if(b.ok){S.locked=true;const pts=S.tries===0?100:50;S.right++;S.taskPts+=pts;S.bubbleDraw(b,0x9be8b0,0x1f7a3a);S.msg('RICHTIG! +'+pts,800);[659,784,1047].forEach((f,i)=>snd(f,.1,'square',.05,0,i*.07));
+    // Wie in einer echten Arbeit: Das erste Kreuz zählt. Falsch ist falsch, die Aufgabe ist dann vorbei.
+    if(b.ok){S.locked=true;const pts=100;S.right++;S.taskPts+=pts;S.bubbleDraw(b,0x9be8b0,0x1f7a3a);S.msg('RICHTIG! +'+pts,800);[659,784,1047].forEach((f,i)=>snd(f,.1,'square',.05,0,i*.07));
       for(const o of S.bubbles)if(o!==b)S.tweens.add({targets:o.c,alpha:0,duration:300});S.time.delayedCall(900,()=>S.nextTask())}
-    else{S.tries++;S.wrong++;b.alive=false;S.bubbleDraw(b,0xff9a8a,0xb0302a);S.msg('FALSCH!',600);snd(140,.25,'sawtooth',.06,-40);S.cameras.main.shake(120,.006);S.tweens.add({targets:b.c,alpha:0,y:b.c.y+10,duration:400})}
+    else{S.locked=true;S.tries++;S.wrong++;b.alive=false;S.bubbleDraw(b,0xff9a8a,0xb0302a);const ok=S.bubbles.find(o=>o.ok);if(ok)S.bubbleDraw(ok,0x9be8b0,0x1f7a3a);
+      S.msg('FALSCH! DAS KREUZ ZÄHLT.',1100);snd(140,.25,'sawtooth',.06,-40);S.cameras.main.shake(120,.006);
+      for(const o of S.bubbles)if(o!==b&&!o.ok)S.tweens.add({targets:o.c,alpha:0,duration:300});S.time.delayedCall(1300,()=>S.nextTask())}
   }
   missed(){
     const S=this;S.locked=true;const b=S.bubbles.find(o=>o.ok);if(b)S.bubbleDraw(b,0x9be8b0,0x1f7a3a);S.msg('ZU LANGSAM!',1100);snd(220,.3,'square',.05,-80);
@@ -173,7 +175,7 @@ class Mathe extends Phaser.Scene{
     // Aufgabe: Blasen fallen
     if(!S.locked){S.prog+=dt/S.dur*(S.jokerOn?.6:1);if(S.prog>=1){S.prog=1;S.missed()}}
     for(const b of S.bubbles)if(b.alive){b.y=76+S.prog*92;b.c.y=b.y}
-    S.gsec=MATHE_START+Math.min(MATHE_N,S.ti+Math.min(1,S.prog))*MATHE_SPAN/MATHE_N;
+    S.gsec=MATHE_START+MATHE_LATE+Math.min(MATHE_N,S.ti+Math.min(1,S.prog))*(MATHE_SPAN-MATHE_LATE)/MATHE_N;
     // Häkchen fliegen
     for(const s of S.shots){s.y-=280*dt;s.spr.setPosition(s.x,s.y);
       for(const b of S.bubbles)if(b.alive&&!S.locked&&Math.abs(s.x-b.x)<b.w/2+3&&Math.abs(s.y-b.y)<10){s.dead=true;S.hit(b);break}

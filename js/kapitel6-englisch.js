@@ -1,10 +1,9 @@
-// Zu spät! – Kapitel 6: Englisch
+// FERspätet! – Kapitel 6: Englisch
 // Szene `Englisch` (Snake mit Kreide an der Tafel). Ms Pepper (erfundene Figur) nennt ein deutsches Wort, man zieht den
 // Kreidestrich über die englischen Buchstaben in der richtigen Reihenfolge. Rote Denglisch-Wörter wandern über die Tafel
 // („In English, please!“), der Schwamm wischt angekündigte Reihen. Nach jedem Wort spricht das iPad es auf Englisch vor.
 
 // ================= KAPITEL 6: ENGLISCH =================
-SONGS.englisch={ms:140,mel:[523,0,587,659,0,784,0,659,587,0,523,0,494,523,587,0,523,0,587,659,0,784,0,880,784,0,659,0,587,0,0,0],bas:[131,131,98,98,110,110,98,98]};
 const ENG_START=10200,ENG_SPAN=2700,ENG_N=8;   // 10:40 Uhr (4. Stunde), 45 Minuten, 8 Wörter
 const EC=24,ER=11,ECS=12,EX=82,EY=48;          // Raster auf der Tafel: 24×11 Felder à 12 px
 // Wörter aus der Geschichte des Spiels (de = Ansage, en = an die Tafel)
@@ -46,7 +45,7 @@ function makeTextures8(sc){
 class Englisch extends Phaser.Scene{
   constructor(){super('englisch')}
   create(){
-    const S=this;window.__zsPaused=false;S.paused=false;S.dialog=null;S.dbox=null;S.typeEv=null;S.state='intro';S.gsec=ENG_START;
+    const S=this;window.__zsPaused=false;S.paused=false;S.dialog=null;S.dbox=null;S.typeEv=null;S.state='intro';S.gsec=ENG_START+120;
     S.words=engPick();S.wi=0;S.hp=3;S.heartsLost=0;S.wrongAll=0;S.dengHits=0;S.tries=1;S.pts=0;S.wipes=0;
     S.tiles=[];S.haz=[];S.body=[];S.dir=[1,0];S.queue=[];S.turns=[];S.squeakCd=0;S.sp=null;S.spT=9;
     S.add.image(0,0,'eraum').setOrigin(0);
@@ -73,9 +72,9 @@ class Englisch extends Phaser.Scene{
       if(e.code==='KeyP'||e.code==='Escape'){S.setPause(!S.paused);return}if(e.code==='KeyM'){S.toggleMusic();return}
       const d={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[e.code];if(d)S.queueDir(d)});
     S.events.once('shutdown',()=>{clearInterval(songTimer);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}});
-    play('office');
+    play('englisch');
     const ctl=S.touch?'Wisch auf der Tafel in die Richtung oder nimm das Steuerkreuz':'Steuern mit den Pfeiltasten';
-    S.startDialog([['','KAPITEL 6: ENGLISCH'],['','10:40 Uhr. Ms Pepper kommt mit einer Tasse Tee herein.'],
+    S.startDialog([['','KAPITEL 6: ENGLISCH'],['','10:42 Uhr. Zu spät, schon wieder. Ms Pepper steht mit ihrer Teetasse an der Tafel.'],
       ['MS PEPPER','Good morning, everyone! Vocabulary at the board today. Who wants to go first?'],['DU','Alle gucken weg. Nur ich nicht schnell genug …'],
       ['','Ms Pepper sagt ein deutsches Wort. Du schreibst das englische Wort mit Kreide an die Tafel.'],
       ['','Zieh den Kreidestrich über die Buchstaben, in der richtigen Reihenfolge.'],
