@@ -5,7 +5,10 @@
 const PB_SCALE=1.4,BK_T1=32,BK_CD=.9;   // Spielerfigur größer; Stufe 1 dauert länger; Abklingzeit der Entschuldigungen
 const BK_KOMMENTAR=['Ah, das ist ja interessant.','Das habe ich noch nie gehört.','Interessante Ausrede!','Ein Eichhörnchen? Ernsthaft?','Das ist ja kreativ …','Unterschrift von wem?','Ein linker Zeh?','Hmm. Notiert.','Und das soll ich glauben?','Hätte, hätte, Fahrradkette.'];
 function makeTextures4(sc){
-  pix(sc,'p_duck',[...HEAD,...BODY.slice(3),...LEGS.jump.slice(-2)],PAL);
+  // Geduckt: oben mit leeren Zeilen auf die Höhe der normalen Figur aufgefüllt, damit die Kollisionsbox gleich bleibt
+  // (sonst rutscht die Box unter den Boden und die Figur fällt durch)
+  const duck=[...HEAD,...BODY.slice(3),...LEGS.jump.slice(-2)];
+  pix(sc,'p_duck',[...Array(HEAD.length+BODY.length+LEGS.idle.length-duck.length).fill('.'),...duck],PAL);
   canv(sc,'klasse',GW,GROUND,c=>{
     c.fillStyle='#ece9e2';c.fillRect(0,0,GW,GROUND);c.fillStyle='#dcd8cf';c.fillRect(0,0,GW,10);c.fillStyle='#c9c4b8';c.fillRect(30,10,170,3);for(let x=32;x<198;x+=3)c.fillRect(x,13,1,2);
     // OSB-Platte und blaue Tuer links
