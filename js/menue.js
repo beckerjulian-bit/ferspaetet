@@ -7,6 +7,8 @@ class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTexture
   const q=new URLSearchParams(location.search),k=q.get('kapitel'),sz=q.get('szene');
   // Test-Abkürzung für Zwischensequenzen: index.html?szene=intro (oder k2 … ende)
   if(sz&&CUTS[sz]){this.registry.set('score',0);this.registry.set('parts',{});this.scene.start('cut',{id:sz,next:'title'});return}
+  // Test-Abkürzung Highscore: index.html?kapitel=highscore (optional &punkte=…) springt direkt zur Namenseingabe
+  if(k==='highscore'){this.scene.start('hs',{total:Math.max(0,parseInt(q.get('punkte'))||1)});return}
   const ziel={1:'level',2:'sek',3:'becker',4:'pause',5:'mathe',6:'englisch',7:'sport',8:'informatik',9:'finale',finale:'finale',kasse:'kasse',bolz:'bolz',hausaufgaben:'beckertop',klo:'klo',lauf:'pause2',kiosk:'kiosk'}[k];
   if(ziel){this.registry.set('score',0);this.registry.set('parts',{});if(ziel==='mathe')this.registry.set('k4',{parts:PSPOTS.length});this.scene.start(ziel)}else this.scene.start('logo')}}
 
@@ -106,7 +108,11 @@ class HS extends Phaser.Scene{
   create(){
     const S=this;S.add.image(0,0,'sky').setOrigin(0);S.add.image(0,96,'far').setOrigin(0);S.add.tileSprite(0,GROUND,GW,32,'pave').setOrigin(0);
     const g=S.add.graphics();g.fillStyle(0x1d1a17,.94).fillRect(40,8,GW-80,196).lineStyle(2,0xffd23f).strokeRect(40,8,GW-80,196);
-    S.add.text(GW/2,16,'HIGHSCORE',{fontFamily:F,fontSize:'12px',color:'#ffd23f'}).setOrigin(.5,0);
+    const ht=S.add.text(GW/2,16,'HIGHSCORE',{fontFamily:F,fontSize:'12px',color:'#ffd23f'}).setOrigin(.5,0);
+    // Test in der Home-Bildschirm-App (eigener Speicher, Adress-Abkürzungen gehen dort nicht): Überschrift 3 s gedrückt halten
+    // → Namenseingabe mit 1 Punkt (landet ganz unten in der Liste)
+    if(S.d.total==null){ht.setInteractive();let tm=null;ht.on('pointerdown',()=>{tm=S.time.delayedCall(3000,()=>{snd(660,.08);S.scene.restart({total:1})})});
+      const stop=()=>{if(tm){tm.remove();tm=null}};ht.on('pointerup',stop);ht.on('pointerout',stop)}
     S.listObjs=[];
     if(S.d.total!=null&&!S.d.saved)S.askName();else{S.showList(S.d.mark);HS_READY.then(()=>{if(S.sys.isActive())S.showList(S.d.mark)})}
   }
