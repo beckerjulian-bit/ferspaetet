@@ -48,8 +48,18 @@ class Title extends Phaser.Scene{
 
 function addScore(sc,ch,pts){const p=Object.assign({},sc.registry.get('parts')||{});p[ch]=pts;sc.registry.set('parts',p);sc.registry.set('score',Object.values(p).reduce((a,b)=>a+b,0))}
 const HSKEY='zs-highscore';
-function loadHS(){try{const a=JSON.parse(localStorage.getItem(HSKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function saveHS(a){try{localStorage.setItem(HSKEY,JSON.stringify(a))}catch(e){}}
+// Highscore doppelt speichern: localStorage (sofort lesbar) und IndexedDB (auf dem iPad zuverlässiger –
+// localStorage-Schreibvorgänge gehen in Home-Bildschirm-Apps verloren, wenn die App kurz danach geschlossen wird).
+// Beim Start werden beide Listen zusammengeführt (nach id).
+function hsLS(){try{const a=JSON.parse(localStorage.getItem(HSKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function hsMerge(...ls){const m=new Map();for(const l of ls)for(const e of l||[])if(e&&e.id&&typeof e.score==='number')m.set(e.id,e);return[...m.values()].sort((x,y)=>y.score-x.score).slice(0,50)}
+let HS_LIST=hsLS();
+function hsDB(){return new Promise((ok,no)=>{if(!window.indexedDB)return no();const r=indexedDB.open('ferspaetet',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const HS_READY=hsDB().then(db=>new Promise(ok=>{const q=db.transaction('kv').objectStore('kv').get(HSKEY);q.onsuccess=()=>{HS_LIST=hsMerge(HS_LIST,q.result);ok()};q.onerror=()=>ok()})).catch(()=>{}).then(()=>{if(HS_LIST.length)saveHS(HS_LIST)});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+function loadHS(){return HS_LIST.slice()}
+function saveHS(a){HS_LIST=hsMerge(a);try{localStorage.setItem(HSKEY,JSON.stringify(HS_LIST))}catch(e){}
+  hsDB().then(db=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(HS_LIST,HSKEY)}).catch(()=>{})}
 class End extends Phaser.Scene{
   constructor(){super('end')}
   create(d){
@@ -98,7 +108,7 @@ class HS extends Phaser.Scene{
     const g=S.add.graphics();g.fillStyle(0x1d1a17,.94).fillRect(40,8,GW-80,196).lineStyle(2,0xffd23f).strokeRect(40,8,GW-80,196);
     S.add.text(GW/2,16,'HIGHSCORE',{fontFamily:F,fontSize:'12px',color:'#ffd23f'}).setOrigin(.5,0);
     S.listObjs=[];
-    if(S.d.total!=null&&!S.d.saved)S.askName();else S.showList(S.d.mark);
+    if(S.d.total!=null&&!S.d.saved)S.askName();else{S.showList(S.d.mark);HS_READY.then(()=>{if(S.sys.isActive())S.showList(S.d.mark)})}
   }
   showList(mark){
     const S=this;for(const o of S.listObjs)o.destroy();S.listObjs=[];
