@@ -108,6 +108,7 @@ function makeTextures6(sc){
   });
   pix(sc,'guard',['...hhhh...','..hhhhhh..','.yyhsshyy.','yyyyyyyyyy','yyy.yy.yyy','yyyyyyyyyy','.yyyyyyyy.','..pp..pp..'],{h:'#5a4030',s:'#f2c6a0',y:'#ffd23f',p:'#2a2f45'});
   pix(sc,'phoneI',['kkkkk','kbbbk','kbwbk','kbbbk','kbbbk','kkwkk'],{k:'#1d1a17',b:'#9fd8ff',w:'#fff'});
+  pix(sc,'fball',['.kwwk.','kwwwwk','wwkkww','wwkkww','kwwwwk','.kwwk.'],{k:'#1d1a17',w:'#f4f4f4'});
   pix(sc,'boerek',['..yyyyyyy..','.yYyYyYyYy.','yYyyYyyYyYy','.yYyYyYyYy.','..yyyyyyy..'],{y:'#f0c060',Y:'#c4893a'});
   pix(sc,'durst',['.kkkk.','kooook','kowwok','kooook','kooook','kkkkkk'],{k:'#1d1a17',o:'#f28c28',w:'#fff'});
 }
@@ -115,13 +116,13 @@ function makeTextures6(sc){
 class Pause extends Phaser.Scene{
   constructor(){super('pause')}
   create(){
-    const S=this;S.gsec=6300;S.hp=3;S.parts=0;S.caughtN=0;S.susp=0;S.dialog=null;S.paused=false;S.dbox=null;S.typeEv=null;S.running=false;S.boost=0;S.hasDurst=false;S.drinkT=0;S.distract=0;S.inv=0;S.prevA=false;S.phoneT=0;S.suspN=0;window.__zsPaused=false;
+    const S=this;S.gsec=6300;S.hp=3;S.parts=0;S.caughtN=0;S.susp=0;S.dialog=null;S.paused=false;S.dbox=null;S.typeEv=null;S.running=false;S.boost=0;S.hasDurst=false;S.drinkT=0;S.distract=0;S.inv=0;S.prevA=false;S.phoneT=0;S.suspN=0;S.bonus=0;S.hasBall=false;S.bolzDone=false;S.bolzRes=null;S.ballSpr=null;window.__zsPaused=false;
     S.add.image(0,0,'pausemap').setOrigin(0);
     // Handy-Ecken: leuchtende Bodenzone (3×3 Felder), hüpfendes Handy, Schild „HANDY-ECKE“
     S.zoneG=S.add.graphics().setDepth(3);S.arrowG=S.add.graphics().setScrollFactor(0).setDepth(48);
     S.spots=PSPOTS.map(sp=>{const x=sp.c*PT+8,y=sp.r*PT+8;const m=S.add.image(x,y-2,'phoneI').setScale(2).setDepth(7);S.tweens.add({targets:m,y:y-7,duration:450,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
       const up=y>3*PT;const lbl=S.add.text(x,up?y-PZONE-2:y+PZONE+2,'HANDY-ECKE',{fontFamily:F,fontSize:'5px',color:'#fff',backgroundColor:'#1f4fa0',padding:{x:2,y:2}}).setOrigin(.5,up?1:0).setDepth(7);return{...sp,x,y,prog:0,done:false,m,lbl}});
-    S.items=[{k:'boerek',x:44*PT+8,y:12*PT+8},{k:'durst',x:9*PT+8,y:17*PT+8},{k:'durst',x:34*PT+8,y:17*PT+8}].map(o=>{o.spr=S.add.image(o.x,o.y,o.k).setDepth(4);S.tweens.add({targets:o.spr,y:o.y-2,duration:500,yoyo:true,repeat:-1});return o});
+    S.items=[{k:'fball',x:46*PT+8,y:22*PT+8},{k:'boerek',x:44*PT+8,y:12*PT+8},{k:'durst',x:9*PT+8,y:17*PT+8},{k:'durst',x:34*PT+8,y:17*PT+8}].map(o=>{o.spr=S.add.image(o.x,o.y,o.k).setDepth(4);S.tweens.add({targets:o.spr,y:o.y-2,duration:500,yoyo:true,repeat:-1});return o});
     S.cones=S.add.graphics().setDepth(6);
     S.guards=PGUARDS.map((path,i)=>{const[c,r]=path[0];const g={path,wi:1,x:c*PT+8,y:r*PT+8,ang:0,wait:0,spr:S.add.image(c*PT+8,r*PT+8,'guard').setDepth(8),q:S.add.text(0,0,'',{fontFamily:F,fontSize:'6px',color:'#1d1a17',backgroundColor:'#ffd23f',padding:{x:2,y:1}}).setOrigin(.5,1).setDepth(20).setVisible(false)};return g});
     S.p={x:PSTART.c*PT+8,y:PSTART.r*PT+8,spr:S.add.image(PSTART.c*PT+8,PSTART.r*PT+8,'topP').setDepth(9)};
@@ -153,6 +154,12 @@ class Pause extends Phaser.Scene{
     const S=this;if(S.inv>0)return;S.hp--;S.caughtN++;S.inv=2.5;S.phoneT=0;for(const sp of S.spots)if(!sp.done)sp.prog=0;S.shout(g,'HANDY HER!',1500);S.cameras.main.shake(200,.01);snd(1400,.15,'square',.06);snd(1400,.15,'square',.06,0,.2);S.gsec+=30;
     if(S.hp<=0){S.running=false;S.startDialog([['AUFSICHT','So. Das Handy kannst du dir nach der Schule bei der Schulleitung abholen.'],['DU','Neeeein!'],['','Kapitel 4 nochmal! Diesmal unauffälliger.']],()=>S.scene.restart());return}
     S.msg('ERWISCHT! HANDY WEG. +30 S',1500);S.p.x=PSTART.c*PT+8;S.p.y=PSTART.r*PT+8}
+  // Geheimlevel Bolzplatz: mit dem Fußball zu einem Tor auf dem Ascheplatz
+  enterBolz(){const S=this;S.bolzDone=true;S.running=false;S.msg('GEHEIMLEVEL!',1200);snd(523,.1);snd(784,.1,'square',.06,0,.1);snd(1046,.2,'square',.06,0,.2);
+    S.startDialog([['','Auf dem Bolzplatz hängen ein paar aus der 9b rum. Ohne Ball.'],['9B','Ey, du hast ja einen Ball! Drei gegen drei, bis die Aufsicht pfeift?'],['DU','Na gut. Aber nur ganz kurz …']],()=>{
+      S.time.delayedCall(10,()=>{S.scene.pause();S.scene.launch('bolz')})})}
+  onBolz(r){const S=this;S.bonus=(S.bonus||0)+r.points;S.bolzRes=r;S.hasBall=false;if(S.ballSpr){S.ballSpr.destroy();S.ballSpr=null}S.gsec+=120;
+    S.msg(r.us>r.them?'SIEG! ZWEI MINUTEN SPÄTER …':'ZWEI MINUTEN SPÄTER …',1800);S.running=true;play('pause')}
   bang(){const S=this;S.msg('KNALL!',900);noise(.4,.25);snd(90,.4,'sawtooth',.1,-40);S.cameras.main.shake(250,.012);
     for(const g of S.guards){const d=Math.hypot(g.x-S.p.x,g.y-S.p.y);if(d<200){g.dist=4.5;g.ang=Math.atan2(S.p.y-g.y,S.p.x-g.x)+Math.PI;S.shout(g,'WAS WAR DAS?!',1600)}}
     const r=S.add.circle(S.p.x,S.p.y,6,0xffffff,0).setStrokeStyle(2,0xffffff).setDepth(15);S.tweens.add({targets:r,radius:120,alpha:0,duration:600,onComplete:()=>r.destroy()})}
@@ -161,8 +168,8 @@ class Pause extends Phaser.Scene{
     const lines=full?[['','Spickzettel komplett! Die KI hat geliefert:'],['HANDY','Binomische Formeln: (a+b)² = a² + 2ab + b². Satz des Pythagoras: a² + b² = c².'],['HANDY','Prozentwert: W = G · p : 100. Volumen Quader: V = a · b · c.'],['DU','Perfekt. Jetzt nur noch unbemerkt in die Mathearbeit …'],['','GONG! Die Pause ist vorbei.']]
       :[['','GONG! Die Pause ist vorbei.'],['DU',`Mist, der Spickzettel ist nur zu ${S.parts} von ${PSPOTS.length} fertig …`],['DU','Na ja. Vielleicht hätte ich einfach lernen sollen.']];
     [523,659,784].forEach((f,i)=>snd(f,.15,'square',.05,0,i*.12));
-    S.startDialog(lines,()=>{const left=Math.max(0,7200-S.gsec),pts=Math.max(0,S.parts*300+(full?600:0)+Math.round(left*1.5)-S.caughtN*150-S.suspN*50);addScore(S,4,pts);S.registry.set('k4',{parts:S.parts,time:S.gsec});
-      S.scene.start('end',{ch:4,pts,arrival:S.gsec,parts:S.parts,caught:S.caughtN,susp:S.suspN})});
+    S.startDialog(lines,()=>{const left=Math.max(0,7200-S.gsec),pts=Math.max(0,S.parts*300+(full?600:0)+Math.round(left*1.5)-S.caughtN*150-S.suspN*50)+(S.bonus||0);addScore(S,4,pts);S.registry.set('k4',{parts:S.parts,time:S.gsec});
+      S.scene.start('end',{ch:4,pts,arrival:S.gsec,parts:S.parts,caught:S.caughtN,susp:S.suspN,bolz:S.bolzRes||null})});
   }
   update(time,dms){
     const S=this,dt=Math.min(dms,40)/1000;
@@ -191,6 +198,8 @@ class Pause extends Phaser.Scene{
     S.p.spr.setPosition(Math.round(S.p.x),Math.round(S.p.y)).setFlipX(vx<0).setVisible(!(S.inv>0&&Math.floor(time/80)%2));
     S.p.spr.setAlpha(S.tileAt(S.p.x,S.p.y)==='b'?.5:1);
     S.phoneSpr.setVisible(bDown).setPosition(S.p.x+7,S.p.y-9);
+    if(S.hasBall){if(!S.ballSpr)S.ballSpr=S.add.image(0,0,'fball').setDepth(8);const bob=Math.abs(Math.sin(time/120))*2;S.ballSpr.setPosition(Math.round(S.p.x+(vx<0?-6:6)),Math.round(S.p.y+5-bob));
+      for(const gx of[4*PT+8,11*PT+8])if(!S.bolzDone&&Math.abs(S.p.x-gx)<14&&Math.abs(S.p.y-(8*PT+8))<22){S.enterBolz();return}}
     S.ui.clear();S.tPhone.setText('').setColor('#1d1a17');
     if(spot&&!bDown){S.ui.fillStyle(0x1f4fa0).fillRect(GW/2-100,137,200,15).lineStyle(2,0xffffff).strokeRect(GW/2-100,137,200,15);S.tPhone.setColor('#fff').setY(145).setText((S.touch?'B':'X')+' HALTEN: SPICKZETTEL LADEN')}
     if(bDown&&spot){spot.prog+=dt/3;const w=204;S.ui.fillStyle(0xf4f4f4).fillRect(GW/2-w/2-4,136,w+8,28).lineStyle(2,0x1d1a17).strokeRect(GW/2-w/2-4,136,w+8,28).fillStyle(0xdddddd).fillRect(GW/2-w/2,154,w,5).fillStyle(0x2f6fd6).fillRect(GW/2-w/2,154,w*Math.min(1,spot.prog),5);
@@ -200,6 +209,7 @@ class Pause extends Phaser.Scene{
     else if(bDown&&!spot&&!S.noSpotMsg){S.noSpotMsg=true;S.msg('HIER IST ES ZU RISKANT!',900);S.time.delayedCall(1200,()=>S.noSpotMsg=false)}
     // Items
     for(const it of S.items){if(it.got)continue;if(Math.hypot(it.x-S.p.x,it.y-S.p.y)<10){it.got=true;it.spr.destroy();
+      if(it.k==='fball'){S.hasBall=true;S.msg('EIN FUSSBALL! AB ZUM BOLZPLATZ-TOR!',1800);snd(300,.08,'square',.05);snd(450,.1,'square',.05,0,.08);continue}
       if(it.k==='boerek'){S.boost=8;S.msg('BÖREK-KÄSESTANGE! TURBO!',1200);snd(400,.3,'sawtooth',.06,600)}else{S.hasDurst=true;S.msg('DURSTLÖSCHER! A HALTEN ZUM AUSTRINKEN',1600);snd(700,.1,'square',.05)}}}
     // Aufsichten
     let seen=false;

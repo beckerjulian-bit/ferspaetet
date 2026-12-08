@@ -135,6 +135,9 @@ Object.assign(SONGS,{
   // Finale: der ganze Tag in 60 Sekunden – hektisch, wird jede Runde schneller, e-Moll
   finale:{ms:100,chords:'Em C G D Em C D B',bass:'gallop',harm:'arp',drum:D_ROCK,
     lead:'E5 G5 B5 . E6 . B5 . | C6 . E6 . G6 . E6 . | D6 . B5 . G5 . B5 D6 | F#6 - - - A5 . D6 . | E6 . D6 . B5 . G5 . | C6 . B5 . G5 . E5 . | F#5 . A5 . D6 . F#6 . | D#6 - - - B5 - F#5 -'},
+  // Geheimlevel Pausenkick: Fangesang vom Bolzplatz, G-Dur
+  bolz:{ms:120,chords:'G D Em C G D C D',bass:'march',harm:'stab',drum:'k . s . k k s .|k . s . k k s t',
+    lead:'B5 - B5 - B5 - A5 B5 | A5 - - - F#5 - - - | G5 - G5 - G5 - F#5 G5 | E5 - - - - - . . | D5 - G5 - B5 - D6 - | C6 - B5 - A5 - F#5 - | G5 - E5 - C6 - B5 A5 | A5 - - - D6 - - -'},
   // Zwischensequenzen – ruhig erzählend, C-Dur
   cut:{ms:180,chords:'F G Em Am F G C C',bass:'root',harm:'arp',drum:'k . h . s . h .',dv:.6,
     lead:'A5 - - - C6 - - - | B5 - - - D6 - - - | G5 - - - B5 - - - | C6 - - - E6 - - - | F6 - E6 - C6 - A5 - | D6 - - - B5 - G5 - | C6 - - - G5 - E5 - | C6 - - - - - . .'}

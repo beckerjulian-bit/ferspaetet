@@ -2,12 +2,12 @@
 // Szenen `Boot`, `Title`, `End` (Ergebnis nach jedem Kapitel) und `HS` (Highscore).
 
 // ---------- Szenen ----------
-class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTextures(this);makeTextures2(this);makeTextures3(this);makeTexturesKasse(this);makeTextures4(this);makeTextures5(this);makeTextures6(this);makeTextures7(this);makeTexturesKlo(this);makeTextures8(this);makeTexturesSport(this);makeTexturesKiosk(this);makeTexturesPause2(this);makeTexturesInfo(this);makeTexturesFinale(this);makeTexturesCut(this);
+class Boot extends Phaser.Scene{constructor(){super('boot')}create(){makeTextures(this);makeTextures2(this);makeTextures3(this);makeTexturesKasse(this);makeTextures4(this);makeTextures5(this);makeTextures6(this);makeTextures7(this);makeTexturesKlo(this);makeTextures8(this);makeTexturesSport(this);makeTexturesKiosk(this);makeTexturesPause2(this);makeTexturesInfo(this);makeTexturesBolz(this);makeTexturesFinale(this);makeTexturesCut(this);
   // Test-Abkürzung: index.html?kapitel=1…7 (bei 7 auch &phase=2 oder 3) (oder =kasse, =hausaufgaben, =klo, =lauf für den Lauf zum Kiosk, =kiosk) springt direkt in die Szene
   const q=new URLSearchParams(location.search),k=q.get('kapitel'),sz=q.get('szene');
   // Test-Abkürzung für Zwischensequenzen: index.html?szene=intro (oder k2 … ende)
   if(sz&&CUTS[sz]){this.registry.set('score',0);this.registry.set('parts',{});this.scene.start('cut',{id:sz,next:'title'});return}
-  const ziel={1:'level',2:'sek',3:'becker',4:'pause',5:'mathe',6:'englisch',7:'sport',8:'informatik',9:'finale',finale:'finale',kasse:'kasse',hausaufgaben:'beckertop',klo:'klo',lauf:'pause2',kiosk:'kiosk'}[k];
+  const ziel={1:'level',2:'sek',3:'becker',4:'pause',5:'mathe',6:'englisch',7:'sport',8:'informatik',9:'finale',finale:'finale',kasse:'kasse',bolz:'bolz',hausaufgaben:'beckertop',klo:'klo',lauf:'pause2',kiosk:'kiosk'}[k];
   if(ziel){this.registry.set('score',0);this.registry.set('parts',{});if(ziel==='mathe')this.registry.set('k4',{parts:PSPOTS.length});this.scene.start(ziel)}else this.scene.start('logo')}}
 
 // Vorspann: Schullogo der FER in 8 Bit
@@ -65,7 +65,7 @@ class End extends Phaser.Scene{
       next=['WEITER: KAPITEL 2','sek','level']}
     else if(ch===2){rows=[['Raum gefunden',fmt(d.arrival)+(late>0?` (+${mins} min)`:'')],['Höflichkeit',d.polite+' %'],['Höfliche Antworten',d.good+' von '+d.answered],['Versuche',String(d.tries)],['Nächster Raum','B121, Herr Becker']];
       next=['WEITER: KAPITEL 3','becker','sek']}
-    else if(ch===4){rows=[['Gong um',fmt(d.arrival)],['Spickzettel-Teile',d.parts+' von '+PSPOTS.length],['Handy weg',d.caught+'x'],['Verdacht erregt',d.susp+'x']];next=null}
+    else if(ch===4){rows=[['Gong um',fmt(d.arrival)],['Spickzettel-Teile',d.parts+' von '+PSPOTS.length],['Handy weg',d.caught+'x'],['Verdacht erregt',d.susp+'x'],['Geheimlevel',d.bolz?`Bolzplatz ${d.bolz.us}:${d.bolz.them}, ${d.bolz.points} Bonus`:'nicht gefunden']];next=null}
     else if(ch===5){rows=[['Abgabe um',fmt(d.arrival)],['Richtig gelöst',d.right+' von '+MATHE_N],['Note',d.note+' ('+['','sehr gut','gut','befriedigend','ausreichend'][d.note]+')'],['Falsche Kreuze',String(d.wrong)],['Spickzettel benutzt',String(d.used)],['Spickzettel abgenommen',String(d.caught)]];next=null}
     else if(ch===3){rows=[['Geschafft um',fmt(d.arrival)],['Treffer (Stufe 2)',d.hits+' von '+d.thrown+' Zetteln'],['Indikativ-Fehler',String(d.wrong||0)],['Nerven verloren',String(d.lost)],['Versuche',String(d.tries)]];next=null}
     else if(ch===6){rows=[['Stundenende',fmt(d.arrival)],['Wörter an der Tafel',d.words+' von '+ENG_N],['Falsche Buchstaben',String(d.wrong)],['„In English, please!“',d.deng+'x'],['Herzen verloren',String(d.lost)],['Versuche',String(d.tries)]];next=null}
