@@ -1,0 +1,17 @@
+{
+  "name": "FERspätet! – Ein Schultag in 8 Bit",
+  "short_name": "FERspätet!",
+  "description": "8-Bit-Spiel der Friedrich-Ebert-Realschule: Jemand kommt den ganzen Tag zu spät.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#24205c",
+  "theme_color": "#24205c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

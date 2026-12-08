@@ -7,6 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FERspätet!">
 <meta name="theme-color" content="#c8372d">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>FERspätet!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -37,5 +41,9 @@
 <script src="js/zwischensequenzen.js"></script>
 <script src="js/menue.js"></script>
 <script src="js/start.js"></script>
+<script>
+// Offline-Modus (Service Worker) – nur über http(s), nicht beim Öffnen per Doppelklick
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
 </body>
 </html>

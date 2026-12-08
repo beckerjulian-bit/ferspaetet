@@ -20,6 +20,8 @@ Konzept-Dokument (Story, Level, Bosse, Items): https://claude.ai/artifact/LVkzFn
 - Touch-Steuerung im Spiel gezeichnet: ◀ ▶ A (Springen) B (Werfen); in Draufsicht-Leveln Steuerkreuz + A/B. Tastatur: Pfeile, Leertaste, X, P (Pause), M (Musik).
 - Spielstand zwischen Kapiteln über `registry` (k1…k4, `score`, `parts`). Highscore in `localStorage` (Schlüssel `zs-highscore`), also nur pro Gerät.
 - Test-Hooks: `window.__zs` (Phaser-Game), `window.__zsMap` (Karte Kapitel 4), `window.__zsSport` (Szene Kapitel 7), `window.__zsKiosk` (Kiosk), `window.__zsLauf` (Lauf zum Kiosk), `window.__zsCut` (Zwischensequenz), `window.__zsInfo` (Kapitel 8), `window.__zsFinale` (Finale), `window.__zsBolz` (Bolzplatz; `window.__zsBolzBot = S => ({vx,vy,a,b})` ersetzt die Eingabe). Zwischensequenzen sind async-Skripte: beim Schritt-Test mit `game.step()` nach jedem Schritt `await Promise.resolve()`, sonst laufen sie nicht weiter. Achtung beim Bot-Test mit `game.step()`: Tweens laufen in Phaser 3.80 nach Echtzeit, dafür `scene.tweens.getDelta=()=>16.67` setzen. Getestet wurde headless mit Playwright (Phaser lokal per npm eingebunden, Route auf die CDN-URL).
+- Web-App (PWA): `manifest.json` (Vollbild, quer), Icons in `icons/` (Pixel-Wecker auf 8:01, erzeugt mit `python3 tools/icons.py`, braucht Pillow; die einzigen Bilddateien), Service Worker `sw.js` (Netz zuerst, sonst Zwischenspeicher → offline spielbar, auch Phaser und Schrift). **Neue Datei im Spiel = in `FILES` in `sw.js` eintragen und `VERSION` hochzählen.** Der eingebaute Browser-Bereich der Claude-App kann keine Service Worker; Offline-Test mit Playwright und installiertem Chrome (`channel='chrome'`, `context.set_offline(True)`).
+- Veröffentlicht über GitHub Pages: https://beckerjulian-bit.github.io/ferspaetet/ (aus `main`, Stammordner; etwa 1 Minute nach dem Push online).
 - Git-Repository (Zweig `main`). Name/E-Mail nur lokal im Repo gesetzt; Commits verwenden die GitHub-noreply-Adresse; Remote `origin` = github.com/beckerjulian-bit/ferspaetet (öffentlich).
 
 ## Ablauf (linear, keine Kapitelwahl)
@@ -67,5 +69,4 @@ Zwischenspiel **Kiosk-Dienst**, Teil 1 **Lauf zum Kiosk** (`Pause2`, erbt von `K
 
 ## Offene Punkte
 - Echte Tests auf dem iPad (Steuerung, Schwierigkeit, Lesbarkeit kleiner Schrift in den Draufsicht-Leveln).
-- PWA-Dateien (Manifest, Icons, Service Worker) und Hosting.
 - Optional: eigene Sounds/Sprachaufnahmen (MP3), schulweite Highscore-Liste mit Online-Speicher.
