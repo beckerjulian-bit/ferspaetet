@@ -377,7 +377,7 @@ class Level extends Phaser.Scene{
     S.cameras.main.stopFollow();S.cameras.main.setBounds(ARENA,0,GW,GH);S.cameras.main.pan(ARENA+GW/2,GH/2,600,'Sine.easeInOut');
     S.wall=S.add.rectangle(ARENA-4,GROUND-100,8,200);S.physics.add.existing(S.wall,true);S.physics.add.collider(S.p,S.wall);
     S.wall2=S.add.rectangle(ARENA+GW+4,GROUND-100,8,200);S.physics.add.existing(S.wall2,true);S.physics.add.collider(S.p,S.wall2);
-    const b=S.physics.add.sprite(ARENA+318,GROUND,'boss').setOrigin(.5,1).setScale(2).setDepth(8);b.body.setAllowGravity(false);b.body.setImmovable(true);b.body.setSize(14,26).setOffset(2,0);S.boss=b;
+    const b=S.physics.add.sprite(ARENA+318,GROUND,'boss').setOrigin(.5,1).setScale(2).setDepth(8);b.body.setAllowGravity(false);b.body.setImmovable(true);b.body.setSize(9,22).setOffset(4,4);S.boss=b; // Hitbox etwas kleiner als die Figur, damit man leichter drüberspringt
     S.bclock=S.add.image(b.x-38,GROUND-34,'bclock').setDepth(9).setScale(2);
     S.physics.add.overlap(b,S.planes,(x1,x2)=>S.hitBoss(x1===b?x2:x1));
     S.physics.add.overlap(S.p,b,()=>S.bossTouch());
@@ -493,8 +493,9 @@ class Level extends Phaser.Scene{
     if(!(S.knockT>0))body.velocity.x+=(dir*sp-body.velocity.x)*f;
     const jp=inp.a&&!S.prevJump;S.prevJump=inp.a;S.jbuf=jp?.13:S.jbuf-dt;
     if(onG)S.jumps=0;
-    if(S.jbuf>0&&S.coyote>0){body.velocity.y=-(S.riding?375:S.energy>0?345:300);S.coyote=0;S.jbuf=0;S.jumps=1;snd(520,.1,'square',.05,300)}
-    else if(jp&&S.coyote<=0&&(S.jumps||0)<2){body.velocity.y=-(S.riding?320:280);S.jumps=2;S.jbuf=0;snd(700,.1,'square',.05,400);const pf=S.add.image(p.x,p.y,'puff').setDepth(11).setScale(2);S.tweens.add({targets:pf,alpha:0,scale:3,duration:300,onComplete:()=>pf.destroy()})}
+    const jf=S.arena?1.2:1; // im Bosskampf höher springen, damit man über die Frühaufsicht kommt
+    if(S.jbuf>0&&S.coyote>0){body.velocity.y=-(S.riding?375:S.energy>0?345:300)*jf;S.coyote=0;S.jbuf=0;S.jumps=1;snd(520,.1,'square',.05,300)}
+    else if(jp&&S.coyote<=0&&(S.jumps||0)<2){body.velocity.y=-(S.riding?320:280)*jf;S.jumps=2;S.jbuf=0;snd(700,.1,'square',.05,400);const pf=S.add.image(p.x,p.y,'puff').setDepth(11).setScale(2);S.tweens.add({targets:pf,alpha:0,scale:3,duration:300,onComplete:()=>pf.destroy()})}
     body.setGravityY(!inp.a&&body.velocity.y<0?900:0);
     const tp=inp.b&&!S.prevThrow;S.prevThrow=inp.b;if(tp)S.throwPlane();
     S.cd-=dt;S.inv=Math.max(0,S.inv-dt);S.throwT=(S.throwT||0)-dt;

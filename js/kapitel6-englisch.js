@@ -4,7 +4,7 @@
 // („In English, please!“), der Schwamm wischt angekündigte Reihen. Nach jedem Wort spricht das iPad es auf Englisch vor.
 
 // ================= KAPITEL 6: ENGLISCH =================
-const ENG_START=10200,ENG_SPAN=2700,ENG_N=8;   // 10:40 Uhr (4. Stunde), 45 Minuten, 8 Wörter
+const ENG_START=10200,ENG_SPAN=2700,ENG_N=4;   // 10:40 Uhr (4. Stunde), 45 Minuten, 4 kurze Wörter
 const EC=24,ER=11,ECS=12,EX=82,EY=48;          // Raster auf der Tafel: 24×11 Felder à 12 px
 // Wörter aus der Geschichte des Spiels (de = Ansage, en = an die Tafel)
 const ENG_WORDS=[{de:'spät',en:'LATE'},{de:'Taube',en:'PIGEON'},{de:'Ausrede',en:'EXCUSE'},{de:'Hausaufgaben',en:'HOMEWORK'},{de:'Pause',en:'BREAK'},
@@ -13,8 +13,8 @@ const ENG_WORDS=[{de:'spät',en:'LATE'},{de:'Taube',en:'PIGEON'},{de:'Ausrede',e
 // Denglisch: klingt englisch, ist es aber nicht. Das rote Wort wandert dabei als Falle über die Tafel.
 const ENG_DENG=[{de:'Handy',en:'MOBILE',red:'HANDY'},{de:'Beamer',en:'PROJECTOR',red:'BEAMER'},{de:'Oldtimer',en:'CLASSIC',red:'OLDTIMER'}];
 const ENG_RED=['HANDY','BEAMER','OLDTIMER','SMOKING'];
-function engPick(){const w=Phaser.Utils.Array.Shuffle(ENG_WORDS.slice()).slice(0,ENG_N-2).sort((a,b)=>a.en.length-b.en.length);
-  const d=Phaser.Utils.Array.Shuffle(ENG_DENG.slice());w.splice(2,0,d[0]);w.splice(5,0,d[1]);return w}
+function engPick(){ // 4 kurze Wörter (höchstens 5 Buchstaben), nach Länge sortiert; ENG_DENG derzeit nicht im Einsatz
+  return Phaser.Utils.Array.Shuffle(ENG_WORDS.filter(x=>x.en.length<=5)).slice(0,ENG_N).sort((a,b)=>a.en.length-b.en.length)}
 // Englische Sprachausgabe des Geräts (nur bei eingeschaltetem Ton)
 function engSay(s){try{if(!music||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s.toLowerCase());u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 
