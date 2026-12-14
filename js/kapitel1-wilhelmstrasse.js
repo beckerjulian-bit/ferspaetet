@@ -102,6 +102,7 @@ function makeTextures(sc){
   ad('ad_roll','roll','GEFLÜGELROLLE','','1,99','#fffbe8');
   ad('ad_drink','drink','ENERGY','DRINK','0,99','#e8f6ff');
   makeTexturesFenster(sc);
+  makeTexturesBaustelle(sc);
   // Sparkasse
   canv(sc,'spk',170,140,c=>{c.fillStyle='#9a4a3a';c.fillRect(0,40,170,100);c.fillStyle='#7e3a2e';for(let y=42;y<140;y+=3){c.fillRect(0,y,170,1);for(let x=(y%2)*4;x<170;x+=8)c.fillRect(x,y-2,1,2)}
     c.fillStyle='#3a3f48';c.beginPath();c.moveTo(0,44);c.lineTo(22,8);c.lineTo(148,8);c.lineTo(170,44);c.fill();c.fillStyle='#a0503a';c.fillRect(40,10,90,30);c.fillStyle='#3a3f48';c.fillRect(64,12,40,22);c.fillStyle='#fff';c.fillRect(20,6,130,3);c.fillRect(0,42,170,2);
@@ -214,6 +215,8 @@ class Level extends Phaser.Scene{
     S.add.image(4812,GROUND,'bushalt').setOrigin(0,1);S.add.image(5352,GROUND,'schild').setOrigin(0,1);
     // Bewohner in den Fenstern (erscheinen, wenn man vorbeikommt)
     S.makeResidents();
+    // Baustelle mit Rohrbruch
+    S.makeBaustelle();
     // Boden mit Luecken
     let x0=0;const segs=[];for(const [a,b] of GAPS){segs.push([x0,a]);x0=b}segs.push([x0,WORLD]);
     for(const [a,b] of segs){S.add.tileSprite(a,GROUND,b-a,32,'pave').setOrigin(0);solidRect(a,GROUND,b-a,40)}
@@ -501,7 +504,7 @@ class Level extends Phaser.Scene{
     S.cd-=dt;S.inv=Math.max(0,S.inv-dt);S.throwT=(S.throwT||0)-dt;
     if(S.energy>0){S.energy-=dt;p.setTint(Math.floor(time/80)%2?0xbfff9a:0xffffff);if(S.energy<=0)p.clearTint()}
     if(S.riding){S.battery-=3.5*dt;S.tBat.setText('AKKU '+Math.max(0,Math.ceil(S.battery))+'%').setColor(S.battery>30?'#3fd16b':'#f28c28');if(S.battery<=0){S.riding=false;S.msg('AKKU LEER! ZU FUSS WEITER',1800);snd(300,.5,'sawtooth',.08,-200);const d=S.add.image(p.x,GROUND,'scooter').setOrigin(.5,1).setAlpha(.8)}}else S.tBat.setText('');
-    S.updResidents(dt);S.updHum();
+    S.updResidents(dt);S.updHum();if(!S.arena)S.updBaustelle(dt,time);
     // Animation
     S.runT+=dt*Math.abs(body.velocity.x)/60;
     let key='p_idle';if(!onG)key='p_jump';else if(Math.abs(body.velocity.x)>12&&!S.riding)key=Math.floor(S.runT*3)%2?'p_r1':'p_r2';if(S.throwT>0)key='p_throw';if(S.inv>1.1)key='p_hurt';
@@ -530,7 +533,7 @@ class Level extends Phaser.Scene{
       for(const s of S.shots.getChildren())if(s.x<ARENA-10||s.x>ARENA+GW+10)s.destroy();
       if(S.door<=0){S.bossOn=false;S.boss.setVelocityX(0).setAngle(0);S.bwarn.setVisible(false);S.shots.clear(true,true);S.startDialog([['FRÜHAUFSICHT','Tür zu! Das war wohl nichts.'],['','Nochmal! Diesmal schneller werfen.']],()=>S.resetBoss())}
     }
-    S.drawHud();
+    S.updDrops(dt);S.drawHud();
   }
   enterKasse(){const S=this;S.kasseDone=true;S.riding=false;S.p.setVelocity(0,0);S.msg('GEHEIMLEVEL!',1200);snd(523,.1);snd(784,.1,'square',.06,0,.1);snd(1046,.2,'square',.06,0,.2);
     S.time.delayedCall(10,()=>{S.updHum(true);S.scene.pause();S.scene.launch('kasse')})}
@@ -642,3 +645,101 @@ Level.prototype.updHum=function(stop){
 // Besonderer Ton beim Aufsteigen: Einschalt-Piepen, Hochfahren des Motors, kleine Fanfare
 Level.prototype.scooterSound=function(){snd(1568,.05,'square',.05);snd(2093,.07,'square',.05,0,.08);snd(120,.55,'sawtooth',.06,900,.18);snd(240,.55,'triangle',.05,1400,.2);
   [784,988,1175,1568,1976].forEach((f,i)=>snd(f,.09,'square',.045,0,.75+i*.07));snd(2637,.25,'triangle',.04,0,1.12)};
+
+// ---------- Baustelle: Rohrbruch mit Fontäne (zwischen Kiosk und Handyladen) ----------
+const BAU={l:3170,r:3316,fx:3268,tA:3248,tB:3292};   // Absperrungen links/rechts, Schacht mit Fontäne, Techniker A (Rohrzange) und B (Klemmbrett)
+const BAU_T={off:2.2,warn:1.0,spray:1.6};             // Takt der Fontäne in Sekunden, „!“ kündigt sie an
+function makeTexturesBaustelle(sc){
+  // Techniker in Warnkleidung: Pose 0 normal, 1 Arme hoch (Schreck), 2 mit Rohrzange/Klemmbrett
+  const tech=(key,pose,tool,moust)=>canv(sc,key,18,24,c=>{
+    const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+    R('#ffd23f',5,0,8,2);R('#ffd23f',4,2,10,2);R('#e0b020',3,3,12,1);
+    R('#f2c6a0',5,4,8,5);R('#1d1a17',7,6,1,1);R('#1d1a17',10,6,1,1);if(moust)R('#5a3a22',7,8,4,1);
+    if(pose===1){R('#1d1a17',8,8,2,1)}
+    R('#f28c28',4,9,10,8);R('#e8e8e8',4,12,10,1);R('#e8e8e8',4,15,10,1);R('#3a3f48',8,9,2,8);
+    if(pose===1){R('#f28c28',2,3,2,7);R('#f28c28',14,3,2,7);R('#3a3f48',2,1,2,2);R('#3a3f48',14,1,2,2)}
+    else{R('#f28c28',2,10,2,6);R('#3a3f48',2,16,2,2);
+      if(pose===2&&tool==='zange'){R('#f28c28',14,11,3,2);R('#3a3f48',16,10,2,3);R('#8a96a3',17,6,1,13);R('#d9473b',17,15,1,4)}
+      else if(pose===2){R('#f28c28',14,10,2,4);R('#b9824a',13,12,5,6);R('#ffffff',14,13,3,4);R('#3a3f48',13,12,2,2)}
+      else{R('#f28c28',14,10,2,6);R('#3a3f48',14,16,2,2)}}
+    R('#c4621a',5,17,3,5);R('#c4621a',10,17,3,5);R('#e8e8e8',5,19,3,1);R('#e8e8e8',10,19,3,1);
+    R('#1d1a17',4,22,4,2);R('#1d1a17',10,22,4,2)});
+  for(const p of[0,1,2]){tech('techA'+p,p,'zange',false);tech('techB'+p,p,'brett',true)}
+  // Absperrschranke rot-weiß mit Warnleuchte
+  canv(sc,'schranke',32,16,c=>{c.fillStyle='#3a3f48';c.fillRect(4,6,2,8);c.fillRect(26,6,2,8);
+    for(let x=0;x<32;x+=4){c.fillStyle=(x/4)%2?'#ffffff':'#d9473b';c.fillRect(x,3,4,5)}c.fillStyle='#1d1a17';c.fillRect(0,3,32,1);c.fillRect(0,7,32,1);
+    for(const fx of[1,23]){c.fillStyle='#1d1a17';c.fillRect(fx,13,8,3);c.fillStyle='#ffd23f';c.fillRect(fx+2,13,2,3);c.fillRect(fx+6,13,2,3)}
+    c.fillStyle='#1d1a17';c.fillRect(14,1,4,2)});
+  // Leitbake
+  canv(sc,'bake',6,24,c=>{for(let y=0;y<20;y++)for(let x=0;x<6;x++){c.fillStyle=((x+y)>>2)%2?'#ffffff':'#d9473b';c.fillRect(x,y,1,1)}c.fillStyle='#1d1a17';c.fillRect(0,20,6,4);c.fillStyle='#ffd23f';c.fillRect(1,21,4,1)});
+  // Verkehrszeichen „Arbeitsstelle“ (Dreieck) und Erdhaufen mit Schaufel
+  canv(sc,'bauschild',16,30,c=>{c.fillStyle='#8a96a3';c.fillRect(7,12,2,18);c.fillStyle='#d9473b';for(let y=0;y<13;y++){const w=Math.round(y*1.2)+1;c.fillRect(8-w/2|0,y,w|0||1,1)}
+    c.fillStyle='#ffffff';for(let y=4;y<11;y++){const w=Math.round((y-4)*1.2)+1;c.fillRect(8-w/2|0,y,w|0||1,1)}c.fillStyle='#1d1a17';c.fillRect(7,6,2,1);c.fillRect(6,7,3,2);c.fillRect(5,9,6,1)});
+  canv(sc,'erde',30,14,c=>{c.fillStyle='#6b4a2e';for(let y=0;y<14;y++){const w=Math.round(Math.sqrt(y/14)*30);c.fillRect(15-w/2|0,y,w,1)}c.fillStyle='#ffffff';c.fillRect(10,2,10,1);c.fillRect(8,4,4,1);
+    c.fillStyle='#8a5a2b';c.fillRect(19,0,1,8);c.fillStyle='#8a96a3';c.fillRect(17,7,5,4)});
+}
+Level.prototype.makeBaustelle=function(){
+  const S=this,B=BAU;
+  [B.l+28,B.r-6].forEach(x=>S.add.image(x,GROUND,'bake').setOrigin(.5,1).setDepth(3));
+  S.add.image(B.tB+20,GROUND,'erde').setOrigin(.5,1).setDepth(4);S.add.image(B.l+46,GROUND,'bauschild').setOrigin(.5,1).setDepth(4);
+  // Schacht vorne im Gehweg: Erde, Wasserrohr mit Leck, Gitterrost oben
+  const g=S.add.graphics().setDepth(5);g.fillStyle(0x3a2a1c).fillRect(B.fx-14,GROUND,28,26);g.fillStyle(0x5a3f28);for(let i=0;i<14;i++)g.fillRect(B.fx-13+(i*7)%26,GROUND+3+(i*5)%20,2,1);
+  g.fillStyle(0x2f6fd6).fillRect(B.fx-14,GROUND+12,28,6);g.fillStyle(0x6fa0ef).fillRect(B.fx-14,GROUND+12,28,1);g.fillStyle(0x1d1a17).fillRect(B.fx-2,GROUND+12,4,2);
+  g.fillStyle(0x5a6068).fillRect(B.fx-14,GROUND-1,28,3);g.fillStyle(0x1d1a17);for(let x=B.fx-12;x<B.fx+13;x+=3)g.fillRect(x,GROUND-1,1,2);
+  // Absperrschranken: niedrig, man springt drüber
+  for(const x of[B.l,B.r]){S.add.image(x,GROUND,'schranke').setOrigin(0,1).setDepth(9);const r=S.add.rectangle(x+16,GROUND-6,30,12);r.setVisible(false);S.solids.add(r)}
+  S.bauLamp=[B.l+16,B.r+16].map(x=>S.add.rectangle(x,GROUND-16,4,2,0xffd23f).setDepth(9));
+  S.techA=S.add.image(B.tA,GROUND,'techA2').setOrigin(.5,1).setDepth(6);S.techB=S.add.image(B.tB,GROUND,'techB2').setOrigin(.5,1).setDepth(6).setFlipX(true);
+  S.fwarn=S.add.text(B.fx,GROUND-14,'!',{fontFamily:F,fontSize:'16px',color:'#ffd23f',stroke:'#1d1a17',strokeThickness:4}).setOrigin(.5,1).setDepth(41).setVisible(false);
+  S.fontG=S.add.graphics().setDepth(11);S.fdrops=[];
+  S.bau={ph:'off',t:BAU_T.off,h:0,n:0,greet:false,hitT:0};
+  // Wassertropfen auf dem Display
+  S.dropG=S.add.graphics().setScrollFactor(0).setDepth(46);S.drops=[];
+};
+Level.prototype.screenDrops=function(n,big){
+  const S=this;for(let i=0;i<n;i++)S.drops.push({x:8+Math.random()*(GW-16),y:8+Math.random()*(GH-30),r:big?3+Math.random()*6:2+Math.random()*2.5,stick:.2+Math.random()*1.2,v:0,trail:0,life:3+Math.random()*2.5,wob:Math.random()*6})};
+Level.prototype.techSay=function(who,txt,ms=1500){ // immer nur eine Blase pro Techniker, A etwas höher als B, damit sie sich nicht überdecken
+  const S=this,t=who==='A'?S.techA:S.techB;S.techBub=S.techBub||{};const old=S.techBub[who];if(old){S.tweens.killTweensOf(old);old.destroy()}
+  const y=who==='A'?GROUND-48:GROUND-28,b=S.add.text(t.x,y,txt,{fontFamily:F,fontSize:'5px',color:'#1d1a17',backgroundColor:'#ffffff',padding:{x:2,y:2},wordWrap:{width:90}}).setOrigin(.5,1).setDepth(12);S.techBub[who]=b;
+  S.tweens.add({targets:b,y:y-4,alpha:{from:1,to:0},delay:ms-300,duration:300,onComplete:()=>{b.destroy();if(S.techBub[who]===b)S.techBub[who]=null}})};
+Level.prototype.updBaustelle=function(dt,time){
+  const S=this,B=BAU,b=S.bau,p=S.p,near=Math.abs(p.x-B.fx)<300;
+  S.bauLamp.forEach((l,i)=>l.setFillStyle(Math.floor(time/300+i)%2?0xffd23f:0x7a5a10));
+  if(!b.greet&&p.x>B.l-110&&p.x<B.l){b.greet=true;S.techSay('B','VORSICHT, BAUSTELLE! WIR HABEN DAS GLEICH.',2000)}
+  b.hitT-=dt;b.t-=dt;
+  if(b.ph==='off'){S.techA.setTexture('techA'+(Math.floor(time/250)%2?2:0));S.techB.setTexture('techB2');
+    if(b.t<=0&&Math.abs(p.x-B.fx)<200){b.ph='warn';b.t=BAU_T.warn;snd(140,.25,'triangle',.06,-40);snd(110,.25,'triangle',.06,-30,.3);snd(160,.2,'triangle',.05,-50,.6);
+      if(Math.random()<.6)S.techSay(Math.random()<.5?'A':'B',Phaser.Utils.Array.GetRandom(['OH-OH …','HÖRST DU DAS GLUCKERN?','MOMENT …','DAS KLINGT NICHT GUT.']),1000)}}
+  else if(b.ph==='warn'){S.fwarn.setVisible(Math.floor(time/120)%2===0);S.techA.setTexture('techA2');
+    if(Math.random()<.4)S.fdrops.push({x:B.fx+(Math.random()-.5)*8,y:GROUND-2,vx:(Math.random()-.5)*30,vy:-40-Math.random()*50,l:.5});
+    if(b.t<=0){b.ph='spray';b.t=BAU_T.spray;S.fwarn.setVisible(false);b.n++;if(near){noise(BAU_T.spray,.05);snd(90,.3,'sawtooth',.04,60)}
+      S.techA.setTexture('techA1');S.techB.setTexture('techB1');
+      const pair=[['FALSCHES VENTIL!','ZU! ZUDREHEN!'],['WASSER MARSCH!','DAS WAR DER HAUPTHAHN!'],['UPS.','DAS STEHT SO NICHT IM PLAN!'],['ICH DREH JA SCHON!','LINKS RUM! LINKS!']][b.n%4];
+      if(near&&b.hitT<=0){S.techSay('A',pair[0],1100);S.time.delayedCall(500,()=>S.techSay('B',pair[1],1100))}}}
+  else if(b.ph==='spray'){const k=BAU_T.spray-b.t;b.h=Math.min(1,k/.2,b.t/.25)*112;
+    for(let i=0;i<3;i++)S.fdrops.push({x:B.fx+(Math.random()-.5)*10,y:GROUND-b.h+4,vx:(Math.random()-.5)*110,vy:-30-Math.random()*70,l:1.2});
+    // Treffer: Strahl erfasst die Figur
+    if(b.h>16&&Math.abs(p.x-B.fx)<10&&p.body.bottom>GROUND-b.h&&S.inv<=0&&!S.done){
+      S.hurt();if(S.hp>0)S.msg('PATSCHNASS! +15 S',1600);p.setVelocity((p.x<B.fx?-1:1)*150,-230);b.hitT=3;
+      S.screenDrops(18,true);S.cameras.main.flash(160,170,215,255);snd(300,.4,'triangle',.06,-200);
+      S.time.delayedCall(250,()=>S.techSay('A',Phaser.Utils.Array.GetRandom(['OH NEIN! ALLES OKAY?','TSCHULDIGUNG!!','DAS TUT UNS LEID!']),1600));
+      S.time.delayedCall(900,()=>S.techSay('B',Phaser.Utils.Array.GetRandom(['BEI MINUS 4 GRAD …','HANDTUCH? HAB ICH NICHT.','WENIGSTENS FRISCH GEDUSCHT!']),1700));
+      S.time.delayedCall(2200,()=>{if(!S.done){S.bubbleAt(S.p.x,S.p.y-24,'HATSCHI!',900);snd(900,.08,'square',.05,-500)}})}
+    else if(Math.abs(p.x-B.fx)<60&&Math.random()<dt*3)S.screenDrops(1,false);
+    if(b.t<=0){b.ph='off';b.t=BAU_T.off;b.h=0}}
+  // Fontäne zeichnen
+  const g=S.fontG;g.clear();
+  if(b.ph==='spray'&&b.h>0){const top=GROUND-b.h;
+    for(let y=top;y<GROUND;y+=2){const w=5+Math.sin(y*.3+time/40)*1.5+(GROUND-y<10?3:0);g.fillStyle(0x6fc3ff,.85).fillRect(B.fx-w,y,w*2,2);g.fillStyle(0xe8f8ff,.9).fillRect(B.fx-1+Math.round(Math.sin(y*.5+time/30)*2),y,2,2)}
+    g.fillStyle(0xe8f8ff,.9);for(let i=0;i<6;i++){const a=time/90+i;g.fillCircle(B.fx+Math.cos(a)*8,top+Math.sin(a*1.3)*3,2+(i%2))}}
+  for(let i=S.fdrops.length-1;i>=0;i--){const d=S.fdrops[i];d.vy+=500*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.l-=dt;if(d.y>GROUND||d.l<=0){S.fdrops.splice(i,1);continue}g.fillStyle(0xbfe6ff,.9).fillRect(d.x|0,d.y|0,2,2)}
+};
+Level.prototype.updDrops=function(dt){
+  const S=this,g=S.dropG;g.clear();
+  for(let i=S.drops.length-1;i>=0;i--){const d=S.drops[i];d.life-=dt;if(d.life<=0||d.y>GH+10){S.drops.splice(i,1);continue}
+    d.stick-=dt;if(d.stick<=0){d.v=Math.min(26,d.v+18*dt*(d.r/4));const dy=d.v*dt;d.y+=dy;d.trail=Math.min(d.r*4,d.trail+dy);if(Math.random()<dt*.6)d.stick=.3+Math.random()*.6,d.v=0}
+    const a=Math.min(1,d.life/1.2),x=d.x+Math.sin(d.y*.15+d.wob)*.6;
+    if(d.trail>1){g.fillStyle(0xbfe6ff,.18*a).fillRect(x-d.r*.35,d.y-d.trail,d.r*.7,d.trail)}
+    g.fillStyle(0x9fd4ff,.32*a).fillCircle(x,d.y,d.r);g.fillStyle(0x2f6fa6,.25*a).fillRect(x-d.r*.6,d.y+d.r*.5,d.r*1.2,Math.max(1,d.r*.3));
+    g.fillStyle(0xffffff,.8*a).fillRect(x-d.r*.45,d.y-d.r*.55,Math.max(1,d.r*.35),Math.max(1,d.r*.35))}
+};
